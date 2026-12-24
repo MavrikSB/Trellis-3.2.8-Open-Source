@@ -54,7 +54,7 @@ public final class Mp4MediaChunk extends MediaChunk {
                 this.prepared = true;
             }
             if (this.prepared) {
-                this.mediaFormat = (MediaFormat) Assertions.checkNotNull(this.extractor.getFormat());
+                this.mediaFormat = Assertions.checkNotNull(this.extractor.getFormat());
                 this.psshInfo = this.extractor.getPsshInfo();
             }
         }

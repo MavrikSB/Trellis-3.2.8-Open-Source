@@ -102,7 +102,7 @@ public class ThumbnailExtractor implements ThumbnailExtractorInterface {
                     while (!outputDone && !ThumbnailExtractor.this.mExit) {
                         if (timestamp == -1) {
                             try {
-                                timestamp = ((Long) ThumbnailExtractor.this.mTimestamps.take()).longValue();
+                                timestamp = (ThumbnailExtractor.this.mTimestamps.take()).longValue();
                             } catch (InterruptedException e) {
                                 inputDone = true;
                                 outputDone = true;
@@ -193,7 +193,7 @@ public class ThumbnailExtractor implements ThumbnailExtractorInterface {
                 CrashUtil.logException(e4, "Failing over from MediaCodec thumbnail extractor to MediaMetadataRetriever version - phone model {} mime {}", Build.MODEL, mime);
                 ThumbnailExtractor.this.mFailoverExtractor = new MediaMetadataExtractorThumbnailExtractor();
                 while (!ThumbnailExtractor.this.mTimestamps.isEmpty()) {
-                    ThumbnailExtractor.this.mFailoverExtractor.requestThumbnail(((Long) ThumbnailExtractor.this.mTimestamps.removeFirst()).longValue());
+                    ThumbnailExtractor.this.mFailoverExtractor.requestThumbnail((ThumbnailExtractor.this.mTimestamps.removeFirst()).longValue());
                 }
                 ThumbnailExtractor.this.mFailoverExtractor.start(ThumbnailExtractor.this.mContext, ThumbnailExtractor.this.mInputUri, ThumbnailExtractor.this.mTargetSize, ThumbnailExtractor.this.mListener);
             }

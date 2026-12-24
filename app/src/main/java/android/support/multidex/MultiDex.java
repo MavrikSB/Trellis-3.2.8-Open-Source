@@ -224,7 +224,7 @@ public final class MultiDex {
                 Field suppressedExceptionsField = MultiDex.findField(loader, "dexElementsSuppressedExceptions");
                 IOException[] dexElementsSuppressedExceptions2 = (IOException[]) suppressedExceptionsField.get(loader);
                 if (dexElementsSuppressedExceptions2 == null) {
-                    dexElementsSuppressedExceptions = (IOException[]) suppressedExceptions.toArray(new IOException[suppressedExceptions.size()]);
+                    dexElementsSuppressedExceptions = suppressedExceptions.toArray(new IOException[suppressedExceptions.size()]);
                 } else {
                     IOException[] combined = new IOException[suppressedExceptions.size() + dexElementsSuppressedExceptions2.length];
                     suppressedExceptions.toArray(combined);

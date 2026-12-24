@@ -8,7 +8,7 @@ public final class ByteArrayNonBlockingInputStream implements NonBlockingInputSt
     private int position;
 
     public ByteArrayNonBlockingInputStream(byte[] data) {
-        this.data = (byte[]) Assertions.checkNotNull(data);
+        this.data = Assertions.checkNotNull(data);
     }
 
     @Override

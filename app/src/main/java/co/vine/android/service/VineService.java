@@ -109,7 +109,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.apache.commons.io.FileUtils;
@@ -469,7 +468,6 @@ public class VineService extends Service {
     private final NetworkOperationFactory<VineAPI> mNetOpFactory = VineNetworkUtils.getDefaultNetworkOperationFactory();
     private Twitter mTwitter = null;
     private final Messenger mMessenger = new Messenger(new VineServiceHandler());
-    private final ConcurrentHashMap<Integer, NetworkOperation.CancelableRequest> mHttpRequests = new ConcurrentHashMap<>();
 
     public VineService() {
         this.mFileLogger = FileLogger.getLogger(SLog.sLogsOn ? LogReaderTask.SERVICE_LOG : null);
@@ -1040,6 +1038,7 @@ public class VineService extends Service {
                     vp = VineParserReader.createParserReader(1);
                     op = this.mNetOpFactory.createBasicAuthDeleteRequest(context, url13, this.mApi, vp).execute();
                     if (op.isOK()) {
+                        co.vine.android.util.FollowState.set(context, userToUnfollow, false);
                         boolean deleteRow = currentProfileId == activeUserId;
                         databaseHelper.updateUserFollowingFlag(userToUnfollow, false);
                         databaseHelper.removeFollow(userToUnfollow, deleteRow, notify2);
@@ -1060,6 +1059,9 @@ public class VineService extends Service {
                     if (op.isOK()) {
                         VineUser user2 = (VineUser) vp.getParsedObject();
                         bundle.putParcelable("user", user2);
+                        if (user2 != null && userId2 != sessionOwnerId && op.getLastExecuteResult() == NetworkOperation.NetworkOperationResult.NETWORK) {
+                            co.vine.android.util.FollowState.set(context, userId2, user2.isFollowing());
+                        }
                     }
                     break;
                 case 22:
@@ -1323,7 +1325,7 @@ public class VineService extends Service {
                         VinePagedData<VinePost> response3 = (VinePagedData) vp.getParsedObject();
                         ArrayList<VinePost> arrayList = response3.items;
                         if (!arrayList.isEmpty()) {
-                            bundle.putLong("post_id", ((VinePost) arrayList.get(0)).postId);
+                            bundle.putLong("post_id", (arrayList.get(0)).postId);
                         }
                     }
                     break;
@@ -1783,9 +1785,6 @@ public class VineService extends Service {
                     break;
                 case 74:
                     int pageType3 = bundle.getInt(EXTRA_PAGE_TYPE, 1);
-                    if (!bundle.getBoolean(EXTRA_USER_INITIATED, false)) {
-                        break;
-                    }
                     try {
                         op = getInbox(sessionOwnerId, pageType3, actionCode, key, databaseHelper, bundle);
                         vp = (VineParserReader) op.getReader();
@@ -1912,7 +1911,7 @@ public class VineService extends Service {
                                 if (users3.stringAnchor != null) {
                                     edit.setAnchor(users3.stringAnchor);
                                     if (users3.items != null && !users3.items.isEmpty()) {
-                                        edit.setIndex(((VineUser) users3.items.get(users3.items.size() - 1)).friendIndex);
+                                        edit.setIndex((users3.items.get(users3.items.size() - 1)).friendIndex);
                                     }
                                 }
                                 if (users3.items != null) {
@@ -1936,7 +1935,7 @@ public class VineService extends Service {
                                         bundle.putInt("next_page", users3.nextPage);
                                         bundle.putInt("previous_page", users3.previousPage);
                                         bundle.putParcelableArrayList("users", users3.items);
-                                        lastId = ((VineUser) users3.items.get(users3.items.size() - 1)).userId;
+                                        lastId = (users3.items.get(users3.items.size() - 1)).userId;
                                     }
                                     if (users3.stringAnchor == null) {
                                         lastId = 0;
@@ -1975,7 +1974,7 @@ public class VineService extends Service {
                                 if (users3.stringAnchor != null) {
                                     edit.setAnchor(users3.stringAnchor);
                                     if (users3.items != null) {
-                                        edit.setIndex(((VineUser) users3.items.get(users3.items.size() - 1)).friendIndex);
+                                        edit.setIndex((users3.items.get(users3.items.size() - 1)).friendIndex);
                                     }
                                 }
                                 if (users3.items != null) {
@@ -1999,7 +1998,7 @@ public class VineService extends Service {
                                         bundle.putInt("next_page", users3.nextPage);
                                         bundle.putInt("previous_page", users3.previousPage);
                                         bundle.putParcelableArrayList("users", users3.items);
-                                        lastId = ((VineUser) users3.items.get(users3.items.size() - 1)).userId;
+                                        lastId = (users3.items.get(users3.items.size() - 1)).userId;
                                     }
                                     if (users3.stringAnchor == null) {
                                         lastId = 0;
@@ -2032,7 +2031,7 @@ public class VineService extends Service {
                                 if (users3.stringAnchor != null) {
                                     edit.setAnchor(users3.stringAnchor);
                                     if (users3.items != null) {
-                                        edit.setIndex(((VineUser) users3.items.get(users3.items.size() - 1)).friendIndex);
+                                        edit.setIndex((users3.items.get(users3.items.size() - 1)).friendIndex);
                                     }
                                 }
                                 if (users3.items != null) {
@@ -2056,7 +2055,7 @@ public class VineService extends Service {
                                         bundle.putInt("next_page", users3.nextPage);
                                         bundle.putInt("previous_page", users3.previousPage);
                                         bundle.putParcelableArrayList("users", users3.items);
-                                        lastId = ((VineUser) users3.items.get(users3.items.size() - 1)).userId;
+                                        lastId = (users3.items.get(users3.items.size() - 1)).userId;
                                     }
                                     if (users3.stringAnchor == null) {
                                         lastId = 0;
@@ -2381,7 +2380,7 @@ public class VineService extends Service {
                                 }
                                 unclearedNotifications.clear();
                                 n = uniqueNotifications.size();
-                                while (i < n) {
+                                for (i = 0; i < n; i++) {
                                     notif = uniqueNotifications.valueAt(i);
                                     if (notif.messageCount > 1) {
                                         notif.comment = getString(R.string.message_notification_title_plural, new Object[]{Util.getUsernameFromActivity(notif.comment), Integer.valueOf(notif.messageCount)});
@@ -2561,14 +2560,6 @@ public class VineService extends Service {
                     }
                     break;
                 case 112:
-                    Iterator<NetworkOperation.CancelableRequest> iterator = this.mHttpRequests.values().iterator();
-                    while (iterator.hasNext()) {
-                        NetworkOperation.CancelableRequest request2 = iterator.next();
-                        if (request2 != null && !request2.isCancelled()) {
-                            request2.cancel();
-                        }
-                        iterator.remove();
-                    }
                     break;
                 case 113:
                     StringBuilder url73 = VineAPI.buildUponUrl(this.mApi.getBaseUrl(), "users", Long.valueOf(sessionOwnerId), "notifications", "settings");
@@ -2787,10 +2778,6 @@ public class VineService extends Service {
             }
             bundle2 = new Bundle();
             if (op != null) {
-                NetworkOperation.CancelableRequest request3 = op.getCancelableRequest();
-                if (request3 != null && !request3.isCancelled()) {
-                    this.mHttpRequests.put(Integer.valueOf(request3.hashCode()), request3);
-                }
                 statusCode = op.statusCode;
                 bundle2.putInt(STATUS_CODE, statusCode);
                 if (!op.isOK() && vp != null && error == null) {
@@ -3457,7 +3444,7 @@ public class VineService extends Service {
         NetworkOperation op = this.mNetOpFactory.createBasicAuthGetRequest(this, url, this.mApi, vp, key).execute();
         if (op.isOK()) {
             VinePagedData<VineConversation> data = (VinePagedData) vp.getParsedObject();
-            if (data.items != null && !data.items.isEmpty()) {
+            if (data != null && data.items != null && !data.items.isEmpty()) {
                 dbHelper.mergeInbox(sessionOwnerId, data, data.nextPage, data.previousPage, data.anchor, networkType, userGroup);
                 b.putInt("count", data.items.size());
                 if (data.nextPage <= 0) {

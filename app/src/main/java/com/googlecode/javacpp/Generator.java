@@ -735,14 +735,14 @@ public class Generator implements Closeable {
         boolean firstCallback = true;
         for (int i2 = 0; i2 < methods.length; i2++) {
             String nativeName = mangle(cls.getName()) + "_" + mangle(methods[i2].getName());
-            if (checkPlatform((Platform) methods[i2].getAnnotation(Platform.class))) {
+            if (checkPlatform(methods[i2].getAnnotation(Platform.class))) {
                 MethodInformation methodInfo = getMethodInformation(methods[i2]);
                 String callbackName = "JavaCPP_" + nativeName + "_callback";
                 if (callbackAllocators[i2] && functionMethod == null) {
                     logger.log(Level.WARNING, "No callback method call() or apply() has been not declared in \"" + cls.getCanonicalName() + "\". No code will be generated for callback allocator.");
                 } else {
                     if (callbackAllocators[i2] || (methods[i2].equals(functionMethod) && methodInfo == null)) {
-                        Name name = (Name) methods[i2].getAnnotation(Name.class);
+                        Name name = methods[i2].getAnnotation(Name.class);
                         if (name != null && name.value().length > 0 && name.value()[0].length() > 0) {
                             callbackName = name.value()[0];
                         }
@@ -1658,7 +1658,7 @@ public class Generator implements Closeable {
     }
 
     public boolean checkPlatform(Class<?> cls) {
-        Properties properties = (Properties) cls.getAnnotation(Properties.class);
+        Properties properties = cls.getAnnotation(Properties.class);
         if (properties != null) {
             Class[] clsArrInherit = properties.inherit();
             if (clsArrInherit != null) {
@@ -1676,7 +1676,7 @@ public class Generator implements Closeable {
                     }
                 }
             }
-        } else if (checkPlatform((Platform) cls.getAnnotation(Platform.class))) {
+        } else if (checkPlatform(cls.getAnnotation(Platform.class))) {
             return true;
         }
         return false;
@@ -1702,7 +1702,7 @@ public class Generator implements Closeable {
     }
 
     private String getFunctionClassName(Class<?> cls) {
-        Name name = (Name) cls.getAnnotation(Name.class);
+        Name name = cls.getAnnotation(Name.class);
         return name != null ? name.value()[0] : "JavaCPP_" + mangle(cls.getName());
     }
 
@@ -1742,14 +1742,14 @@ public class Generator implements Closeable {
         info.modifiers = method.getModifiers();
         info.returnType = method.getReturnType();
         info.name = method.getName();
-        Name name2 = (Name) method.getAnnotation(Name.class);
+        Name name2 = method.getAnnotation(Name.class);
         info.memberName = name2 != null ? name2.value() : new String[]{info.name};
-        Index index = (Index) method.getAnnotation(Index.class);
+        Index index = method.getAnnotation(Index.class);
         info.dim = index != null ? index.value() : 0;
         info.parameterTypes = method.getParameterTypes();
         info.parameterAnnotations = method.getParameterAnnotations();
         info.returnRaw = method.isAnnotationPresent(Raw.class);
-        info.withEnv = info.returnRaw ? ((Raw) method.getAnnotation(Raw.class)).withEnv() : false;
+        info.withEnv = info.returnRaw ? (method.getAnnotation(Raw.class)).withEnv() : false;
         info.parameterRaw = new boolean[info.parameterAnnotations.length];
         for (int i2 = 0; i2 < info.parameterAnnotations.length; i2++) {
             for (int j = 0; j < info.parameterAnnotations[i2].length; j++) {
@@ -1915,7 +1915,7 @@ public class Generator implements Closeable {
             logger.log(Level.WARNING, "Method \"" + method + "\" cannot behave like a \"" + behavior + "\". No code will be generated.");
             return null;
         }
-        if (name2 == null && info.pairedMethod != null && (name = (Name) info.pairedMethod.getAnnotation(Name.class)) != null) {
+        if (name2 == null && info.pairedMethod != null && (name = info.pairedMethod.getAnnotation(Name.class)) != null) {
             info.memberName = name.value();
         }
         info.noOffset = info.cls.isAnnotationPresent(NoOffset.class) || method.isAnnotationPresent(NoOffset.class) || method.isAnnotationPresent(Index.class);
@@ -1980,7 +1980,7 @@ public class Generator implements Closeable {
         boolean constant = false;
         String cast = "";
         for (Annotation a : annotations) {
-            Adapter adapter = a instanceof Adapter ? (Adapter) a : (Adapter) a.annotationType().getAnnotation(Adapter.class);
+            Adapter adapter = a instanceof Adapter ? (Adapter) a : a.annotationType().getAnnotation(Adapter.class);
             if (adapter != null) {
                 adapterInfo = new AdapterInformation();
                 adapterInfo.name = adapter.value();
@@ -1999,7 +1999,7 @@ public class Generator implements Closeable {
                         } catch (NoSuchMethodException e) {
                             valueTypeName = null;
                         }
-                        Cast c = (Cast) clsAnnotationType.getAnnotation(Cast.class);
+                        Cast c = clsAnnotationType.getAnnotation(Cast.class);
                         if (c != null && cast.length() == 0) {
                             cast = c.value()[0];
                             if (valueTypeName != null) {
@@ -2215,9 +2215,9 @@ public class Generator implements Closeable {
         } else if (FunctionPointer.class.isAssignableFrom(type)) {
             Method functionMethod = getFunctionMethod(type, null);
             if (functionMethod != null) {
-                Convention convention = (Convention) type.getAnnotation(Convention.class);
+                Convention convention = type.getAnnotation(Convention.class);
                 String callingConvention = convention == null ? "" : convention.value() + MinimalPrettyPrinter.DEFAULT_ROOT_VALUE_SEPARATOR;
-                Namespace namespace = (Namespace) type.getAnnotation(Namespace.class);
+                Namespace namespace = type.getAnnotation(Namespace.class);
                 String spaceName = namespace == null ? "" : namespace.value();
                 if (spaceName.length() > 0 && !spaceName.endsWith("::")) {
                     spaceName = spaceName + "::";
@@ -2268,7 +2268,7 @@ public class Generator implements Closeable {
 
     public static String getCPPScopeName(MethodInformation methodInfo) {
         String scopeName = getCPPScopeName(methodInfo.cls);
-        Namespace namespace = (Namespace) methodInfo.method.getAnnotation(Namespace.class);
+        Namespace namespace = methodInfo.method.getAnnotation(Namespace.class);
         String spaceName = namespace == null ? "" : namespace.value();
         if ((namespace != null && namespace.value().length() == 0) || spaceName.startsWith("::")) {
             scopeName = "";
@@ -2287,10 +2287,10 @@ public class Generator implements Closeable {
         String s;
         String scopeName = "";
         while (type != null) {
-            Namespace namespace = (Namespace) type.getAnnotation(Namespace.class);
+            Namespace namespace = type.getAnnotation(Namespace.class);
             String spaceName = namespace == null ? "" : namespace.value();
             if (Pointer.class.isAssignableFrom(type) && type != Pointer.class) {
-                Name name = (Name) type.getAnnotation(Name.class);
+                Name name = type.getAnnotation(Name.class);
                 if (name == null) {
                     String s2 = type.getName();
                     int i = s2.lastIndexOf("$");

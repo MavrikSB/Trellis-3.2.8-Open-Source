@@ -200,7 +200,7 @@ public class VineParsers {
             switch (t) {
                 case START_OBJECT:
                     if (!"data".equals(p.getCurrentName())) {
-                        continue;
+                        p.skipChildren();
                     } else {
                         switch (type) {
                             case 2:
@@ -285,7 +285,7 @@ public class VineParsers {
                                 break;
                         }
                     } else {
-                        continue;
+                        p.skipChildren();
                     }
                     break;
                 case VALUE_NUMBER_INT:
@@ -295,7 +295,7 @@ public class VineParsers {
                                 return Integer.valueOf(p.getIntValue());
                         }
                     }
-                    continue;
+                    break;
             }
             t = p.nextToken();
         }
@@ -1053,6 +1053,7 @@ public class VineParsers {
                 case START_OBJECT:
                     break;
                 default:
+                    t = p.nextToken();
                     continue;
             }
             while (t != null && t != JsonToken.END_OBJECT) {
@@ -1229,26 +1230,20 @@ public class VineParsers {
         while (t != null && t != JsonToken.END_OBJECT) {
             switch (t) {
                 case START_OBJECT:
-                    break;
                 case START_ARRAY:
                     p.skipChildren();
-                    continue;
-                case VALUE_NUMBER_INT:
-                case VALUE_STRING:
-                default:
-                    continue;
+                    break;
                 case VALUE_TRUE:
                     if (VineUploadService.EXTRA_SUCCESS.equals(p.getCurrentName())) {
                         return API_RESPONSE.SUCCESS;
                     }
-                    continue;
+                    break;
                 case VALUE_FALSE:
                     if (VineUploadService.EXTRA_SUCCESS.equals(p.getCurrentName())) {
                         return API_RESPONSE.FAILURE;
                     }
                     break;
             }
-            p.skipChildren();
             t = p.nextToken();
         }
         return null;
@@ -1261,17 +1256,14 @@ public class VineParsers {
             switch (t) {
                 case START_OBJECT:
                 case START_ARRAY:
+                    p.skipChildren();
                     break;
                 case VALUE_NUMBER_INT:
                     if ("likeId".equals(p.getCurrentName())) {
                         id = p.getLongValue();
                     }
-                    t = p.nextToken();
                     break;
-                default:
-                    continue;
             }
-            p.skipChildren();
             t = p.nextToken();
         }
         return Long.valueOf(id);
@@ -1497,31 +1489,22 @@ public class VineParsers {
         while (t != null && t != JsonToken.END_OBJECT) {
             switch (t) {
                 case START_OBJECT:
-                    p.skipChildren();
-                    break;
                 case START_ARRAY:
+                    p.skipChildren();
                     break;
                 case VALUE_NUMBER_INT:
                     if ("userId".equals(p.getCurrentName())) {
                         userId = p.getLongValue();
-                    } else {
-                        continue;
                     }
-                    t = p.nextToken();
                     break;
                 case VALUE_STRING:
                     if (VineService.EXTRA_KEY.equals(p.getCurrentName())) {
                         sessionKey = p.getText();
-                        continue;
                     } else if ("edition".equals(p.getCurrentName())) {
                         edition = p.getText();
                     }
-                    t = p.nextToken();
                     break;
-                default:
-                    continue;
             }
-            p.skipChildren();
             t = p.nextToken();
         }
         VineLogin vl = new VineLogin(sessionKey, null, userId, edition);
@@ -2220,8 +2203,22 @@ public class VineParsers {
         int notificationTypeId = 0;
         VineUser nestedUser = null;
         VinePost nestedPost = null;
+        ArrayList<VineEntity> entities = new ArrayList<>();
         while (t != null && t != JsonToken.END_OBJECT) {
-            if (t == JsonToken.START_OBJECT) {
+            if (t == JsonToken.START_ARRAY && "entities".equals(p.getCurrentName())) {
+                JsonToken t2 = p.nextToken();
+                while (t2 != null && t2 != JsonToken.END_ARRAY) {
+                    if (t2 == JsonToken.START_OBJECT) {
+                        VineEntity entity = parseEntity(p);
+                        if (entity != null) {
+                            entities.add(entity);
+                        }
+                    } else if (t2 == JsonToken.START_ARRAY) {
+                        p.skipChildren();
+                    }
+                    t2 = p.nextToken();
+                }
+            } else if (t == JsonToken.START_OBJECT) {
                 String objectName = p.getCurrentName();
                 if ("user".equals(objectName)) {
                     nestedUser = parseUser(p);
@@ -2283,14 +2280,30 @@ public class VineParsers {
             if (android.text.TextUtils.isEmpty(post.thumbnailUrl)) post.thumbnailUrl = thumbnailUrl;
         }
         String type = null;
-        if (body != null) {
+        switch (notificationTypeId) {
+            case 1:
+                type = VineEverydayNotification.TYPE_FOLLOWED;
+                break;
+            case 2:
+                type = VineEverydayNotification.TYPE_LIKED;
+                break;
+            case 3:
+                type = VineEverydayNotification.TYPE_COMMENTED;
+                break;
+            case 4:
+                type = VineEverydayNotification.TYPE_REVINED;
+                break;
+            default:
+                break;
+        }
+        if (type == null && body != null) {
             String lower = body.toLowerCase(java.util.Locale.US);
             if (lower.contains("liked your")) type = VineEverydayNotification.TYPE_LIKED;
             else if (lower.contains("reposted your") || lower.contains("revined your")) type = VineEverydayNotification.TYPE_REVINED;
             else if (lower.contains("following you") || lower.contains("followed you")) type = VineEverydayNotification.TYPE_FOLLOWED;
             else if (lower.contains("comment")) type = VineEverydayNotification.TYPE_COMMENTED;
         }
-        return new VineEverydayNotification(body, notificationId, type, post, user, new ArrayList<VineEntity>(), null, createdAt, isNew, 0);
+        return new VineEverydayNotification(body, notificationId, type, post, user, entities, null, createdAt, isNew, 0);
     }
     public static VineMilestone parseMilestone(JsonParser p) throws IOException {
         String backgroundImageUrl = null;
@@ -2346,45 +2359,39 @@ public class VineParsers {
         int end = -1;
         JsonToken t = p.nextToken();
         while (t != null && t != JsonToken.END_OBJECT) {
-            switch (t) {
-                case START_ARRAY:
-                    if ("range".equals(p.getCurrentName())) {
-                        JsonToken t2 = p.nextToken();
-                        while (t2 != null && t2 != JsonToken.END_ARRAY) {
-                            switch (t2) {
-                                case VALUE_NUMBER_INT:
-                                    if (start == -1) {
-                                        start = p.getIntValue();
-                                    } else {
-                                        end = p.getIntValue();
-                                    }
-                                    break;
+            String name = p.getCurrentName();
+            if (t == JsonToken.START_ARRAY) {
+                if ("range".equals(name)) {
+                    JsonToken t2 = p.nextToken();
+                    while (t2 != null && t2 != JsonToken.END_ARRAY) {
+                        if (t2 == JsonToken.VALUE_NUMBER_INT) {
+                            if (start == -1) {
+                                start = p.getIntValue();
+                            } else {
+                                end = p.getIntValue();
                             }
-                            t2 = p.nextToken();
                         }
-                    } else {
-                        p.skipChildren();
+                        t2 = p.nextToken();
                     }
-                    break;
-                case VALUE_NUMBER_INT:
-                    break;
-                case VALUE_STRING:
-                    String cn = p.getCurrentName();
-                    if ("type".equals(cn)) {
-                        type = p.getText();
-                        continue;
-                    } else if ("link".equals(cn)) {
-                        link = p.getText();
-                    } else if ("title".equals(cn)) {
-                        title = p.getText();
-                    }
-                    t = p.nextToken();
-                    break;
-                default:
-                    continue;
-            }
-            if ("id".equals(p.getCurrentName())) {
-                id = p.getLongValue();
+                } else {
+                    p.skipChildren();
+                }
+            } else if (t == JsonToken.START_OBJECT) {
+                p.skipChildren();
+            } else if (t == JsonToken.VALUE_NUMBER_INT) {
+                if ("id".equals(name)) {
+                    id = p.getLongValue();
+                }
+            } else if (t == JsonToken.VALUE_STRING) {
+                if ("type".equals(name)) {
+                    type = p.getText();
+                } else if ("link".equals(name)) {
+                    link = p.getText();
+                } else if ("title".equals(name)) {
+                    title = p.getText();
+                } else if ("id".equals(name)) {
+                    id = parseLongOrZero(p.getText());
+                }
             }
             t = p.nextToken();
         }
@@ -2690,7 +2697,7 @@ public class VineParsers {
             }
             t = p.nextToken();
         }
-        return (ComplaintMenuOption.ComplaintChoice[]) choices.toArray(new ComplaintMenuOption.ComplaintChoice[choices.size()]);
+        return choices.toArray(new ComplaintMenuOption.ComplaintChoice[choices.size()]);
     }
 
     public static ComplaintMenuOption.ComplaintChoice parseComplaintChoice(JsonParser p) throws IOException {

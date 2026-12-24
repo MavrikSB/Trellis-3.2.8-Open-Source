@@ -83,7 +83,7 @@ public class ThumbnailCarousel extends View {
         public void run() {
             if (this.val$bitmap == null) {
                 if (ThumbnailCarousel.this.mThumbnails.size() > 0) {
-                    Bitmap altBitmap = (Bitmap) ThumbnailCarousel.this.mThumbnails.get(ThumbnailCarousel.this.mThumbnails.size() - 1);
+                    Bitmap altBitmap = ThumbnailCarousel.this.mThumbnails.get(ThumbnailCarousel.this.mThumbnails.size() - 1);
                     ThumbnailCarousel.this.mThumbnails.add(altBitmap);
                 }
             } else {

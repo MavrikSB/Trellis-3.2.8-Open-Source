@@ -33,7 +33,7 @@ public class z_T4JInternalStringUtil {
         if (oldIndex != str.length()) {
             strList.add(str.substring(oldIndex));
         }
-        return (String[]) strList.toArray(new String[strList.size()]);
+        return strList.toArray(new String[strList.size()]);
     }
 
     public static String join(int[] follows) {

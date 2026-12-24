@@ -33,7 +33,7 @@ public class CertificateChainCleaner {
             trustedChain = true;
         }
         if (trustedChain) {
-            return (X509Certificate[]) cleanChain.toArray(new X509Certificate[cleanChain.size()]);
+            return cleanChain.toArray(new X509Certificate[cleanChain.size()]);
         }
         throw new CertificateException("Didn't find a trust anchor in chain cleanup!");
     }

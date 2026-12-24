@@ -333,7 +333,7 @@ public class IndividualEditPlugin extends BaseRecorderPlugin<View, VineRecorder>
             long duration = 0;
             RecordSegment segment = null;
             if (IndividualEditPlugin.this.mSegment != null) {
-                segment = (RecordSegment) IndividualEditPlugin.this.mSegment.get();
+                segment = IndividualEditPlugin.this.mSegment.get();
             }
             if (segment != null) {
                 segmentDuration = segment.getDurationMs();
@@ -767,7 +767,7 @@ public class IndividualEditPlugin extends BaseRecorderPlugin<View, VineRecorder>
         @Override
         public void run() {
             int seekTo;
-            RecordSegment segment = (RecordSegment) IndividualEditPlugin.this.mSegment.get();
+            RecordSegment segment = IndividualEditPlugin.this.mSegment.get();
             if (segment != null && IndividualEditPlugin.this.mVideoPlayer != null) {
                 int durationMs = segment.getUnTrimmedAudioDurationMs();
                 if (IndividualEditPlugin.this.mSeekToLeft) {

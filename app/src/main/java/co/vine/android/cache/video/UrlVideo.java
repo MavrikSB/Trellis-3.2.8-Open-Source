@@ -23,7 +23,7 @@ public class UrlVideo extends UrlResource<File> {
     private int getSize() {
         if (this.mSize == null || this.mSize.intValue() == 0) {
             if (this.value != null) {
-                this.mSize = Integer.valueOf(safeLongToInt(((File) this.value).length()));
+                this.mSize = Integer.valueOf(safeLongToInt((this.value).length()));
             } else {
                 this.mSize = 0;
             }

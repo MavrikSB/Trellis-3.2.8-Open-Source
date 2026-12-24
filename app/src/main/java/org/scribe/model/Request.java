@@ -119,7 +119,7 @@ public class Request {
     }
 
     public void addPayload(byte[] payload) {
-        this.bytePayload = (byte[]) payload.clone();
+        this.bytePayload = payload.clone();
     }
 
     public ParameterList getQueryStringParams() {

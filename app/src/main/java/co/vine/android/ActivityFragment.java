@@ -32,6 +32,7 @@ public class ActivityFragment extends BaseArrayListFragment implements SpanClick
     private static final String TAG = "ActivityFragment";
     private boolean mFetched;
     private boolean mPrivate;
+    private final java.util.HashSet<Long> mFollowLookups = new java.util.HashSet<>();
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -186,12 +187,15 @@ public class ActivityFragment extends BaseArrayListFragment implements SpanClick
     public void onClick(View view) {
         ActivityAdapter adapter = (ActivityAdapter) this.mAdapter;
         int id = view.getId();
+        Object tag = view.getTag();
         if (id == R.id.user_image) {
-            ProfileActivity.start(getActivity(), ((Long) view.getTag()).longValue(), EVENT_SOURCE_TITLE);
+            if (tag instanceof Long && ((Long) tag).longValue() > 0) {
+                ProfileActivity.start(getActivity(), ((Long) tag).longValue(), EVENT_SOURCE_TITLE);
+            }
             return;
         }
-        if (id == R.id.follow) {
-            long userId = ((Long) view.getTag()).longValue();
+        if (id == R.id.follow && tag instanceof Long && ((Long) tag).longValue() > 0) {
+            long userId = ((Long) tag).longValue();
             if (!((ActivityAdapter) this.mAdapter).isFollowing(userId)) {
                 adapter.follow(userId);
                 addRequest(this.mAppController.followUser(this.mAppController.getActiveSession(), userId, true));
@@ -245,6 +249,13 @@ public class ActivityFragment extends BaseArrayListFragment implements SpanClick
         }
 
         @Override
+        public void onGetUserComplete(String reqId, int statusCode, String reasonPhrase, VineUser user, UrlCachePolicy policy) {
+            if (ActivityFragment.this.removeRequest(reqId) != null && ActivityFragment.this.mAdapter != null) {
+                ActivityFragment.this.mAdapter.notifyDataSetChanged();
+            }
+        }
+
+        @Override
         public void onGetActivityComplete(String reqId, int statusCode, String reasonPhrase, VinePagedData<VineEverydayNotification> notifications, VinePagedData<VineSingleNotification> followRequests, UrlCachePolicy policyUsed) {
             PendingRequest req = ActivityFragment.this.removeRequest(reqId);
 
@@ -279,6 +290,7 @@ public class ActivityFragment extends BaseArrayListFragment implements SpanClick
                     }
                     if (ActivityFragment.this.mAdapter != null) {
                         ((ActivityAdapter) ActivityFragment.this.mAdapter).mergeData(notifications == null ? null : notifications.items, followRequests == null ? null : followRequests.items, req.fetchType == 1);
+                        ActivityFragment.this.lookUpUnknownFollowStates();
                     }
                 }
                 FragmentActivity activity = ActivityFragment.this.getActivity();
@@ -298,6 +310,17 @@ public class ActivityFragment extends BaseArrayListFragment implements SpanClick
         public void onGetUsersMeComplete(String reqId, int statusCode, String reasonPhrase, long sessionOwnerId, VineUser meUser, UrlCachePolicy policy) {
             if (meUser != null && meUser.isPrivate()) {
                 ActivityFragment.this.mPrivate = true;
+            }
+        }
+    }
+
+    private void lookUpUnknownFollowStates() {
+        if (!(this.mAdapter instanceof ActivityAdapter)) {
+            return;
+        }
+        for (Long userId : ((ActivityAdapter) this.mAdapter).getFollowUsersWithUnknownState()) {
+            if (this.mFollowLookups.add(userId)) {
+                addRequest(this.mAppController.fetchUser(userId.longValue(), UrlCachePolicy.NETWORK_ONLY));
             }
         }
     }

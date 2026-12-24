@@ -8,17 +8,17 @@ public class FlexibleStringHashMap<K, V> extends HashMap<K, V> {
     @Override
     public V get(Object obj) {
         if (obj instanceof String) {
-            V v = (V) super.get(obj);
+            V v = super.get(obj);
             if (v == null) {
                 for (K k : keySet()) {
                     if (((String) obj).contains((CharSequence) k)) {
-                        return (V) super.get(k);
+                        return super.get(k);
                     }
                 }
                 return null;
             }
             return v;
         }
-        return (V) super.get(obj);
+        return super.get(obj);
     }
 }

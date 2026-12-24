@@ -495,7 +495,7 @@ public final class DiskLruCache implements Closeable {
     @Override
     public synchronized void close() throws IOException {
         if (this.journalWriter != null) {
-            Entry[] arr$ = (Entry[]) this.lruEntries.values().toArray(new Entry[this.lruEntries.size()]);
+            Entry[] arr$ = this.lruEntries.values().toArray(new Entry[this.lruEntries.size()]);
             for (Entry entry : arr$) {
                 if (entry.currentEditor != null) {
                     entry.currentEditor.abort();
@@ -520,7 +520,7 @@ public final class DiskLruCache implements Closeable {
     }
 
     public synchronized void evictAll() throws IOException {
-        Entry[] arr$ = (Entry[]) this.lruEntries.values().toArray(new Entry[this.lruEntries.size()]);
+        Entry[] arr$ = this.lruEntries.values().toArray(new Entry[this.lruEntries.size()]);
         for (Entry entry : arr$) {
             removeEntry(entry);
         }

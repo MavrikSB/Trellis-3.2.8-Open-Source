@@ -68,8 +68,8 @@ public class CameraManager implements Camera.OnZoomChangeListener {
                 CrashUtil.logException(e, "Cannot get camera info for camera #{}.", Integer.valueOf(i));
             }
         }
-        sFrontFacing = (Integer[]) frontFacing.toArray(new Integer[frontFacing.size()]);
-        sBackFacing = (Integer[]) backFacing.toArray(new Integer[backFacing.size()]);
+        sFrontFacing = frontFacing.toArray(new Integer[frontFacing.size()]);
+        sBackFacing = backFacing.toArray(new Integer[backFacing.size()]);
         sCameraInfoTable = new SparseArray<>();
         sCameraSettingTable = new SparseArray<>();
     }

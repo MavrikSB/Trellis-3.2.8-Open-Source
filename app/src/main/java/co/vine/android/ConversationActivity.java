@@ -69,7 +69,7 @@ public class ConversationActivity extends BaseControllerActionBarActivity {
     public boolean keyBoardUpOnStart;
     private boolean mAmFollowingRecipient;
     private RealTimeChatReceiver mChatReceiver;
-    private VineWebSocketClient mClient;
+    private volatile VineWebSocketClient mClient;
     private long mConversationId;
     private long mConversationRowId;
     private long mDirectUserId;
@@ -517,11 +517,11 @@ public class ConversationActivity extends BaseControllerActionBarActivity {
     }
 
     private void disconnectClient() {
-        this.mMainHandler.removeCallbacks(this.mReconnectRunnable);
         WebSocketClient client = this.mClient;
+        this.mClient = null;
+        this.mMainHandler.removeCallbacks(this.mReconnectRunnable);
         if (client != null) {
             client.disconnect();
-            this.mClient = null;
         }
     }
 
@@ -568,6 +568,10 @@ public class ConversationActivity extends BaseControllerActionBarActivity {
     }
 
     private void reconnectWithBackoff() {
+        if (this.mClient == null) {
+            return;
+        }
+        this.mMainHandler.removeCallbacks(this.mReconnectRunnable);
         this.mReconnectDelay = 1000L;
         this.mMainHandler.postDelayed(this.mReconnectRunnable, this.mReconnectDelay);
         SLog.dWithTag(TAG, "Posting reconnect runnable with delay=" + this.mReconnectDelay);
@@ -579,9 +583,6 @@ public class ConversationActivity extends BaseControllerActionBarActivity {
 
         @Override
         public void run() {
-            if (ConversationActivity.this.mClient == null) {
-                ConversationActivity.this.prepareClient();
-            }
             VineWebSocketClient client = ConversationActivity.this.mClient;
             if (client != null && !client.isConnecting() && !client.isConnected()) {
                 client.connect();
@@ -611,9 +612,10 @@ public class ConversationActivity extends BaseControllerActionBarActivity {
 
         @Override
         public void onWebSocketConnectComplete() {
-            if (ConversationActivity.this.mConversationId > 0) {
+            VineWebSocketClient client = ConversationActivity.this.mClient;
+            if (client != null && ConversationActivity.this.mConversationId > 0) {
                 SLog.dWithTag(ConversationActivity.TAG, "Subscribing to conversation=" + ConversationActivity.this.mConversationId);
-                ConversationActivity.this.mClient.subscribeConversation(ConversationActivity.this.mConversationId);
+                client.subscribeConversation(ConversationActivity.this.mConversationId);
             }
         }
 

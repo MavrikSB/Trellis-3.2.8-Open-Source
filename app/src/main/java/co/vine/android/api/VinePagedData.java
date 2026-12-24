@@ -60,7 +60,7 @@ public class VinePagedData<T extends Parcelable> implements Parcelable {
         if (this.items == null) {
             parcel.writeParcelableArray((Parcelable[]) new ArrayList().toArray(new Parcelable[0]), flags);
         } else {
-            parcel.writeParcelableArray((Parcelable[]) this.items.toArray(new Parcelable[this.items.size()]), flags);
+            parcel.writeParcelableArray(this.items.toArray(new Parcelable[this.items.size()]), flags);
         }
         parcel.writeString(this.title);
     }

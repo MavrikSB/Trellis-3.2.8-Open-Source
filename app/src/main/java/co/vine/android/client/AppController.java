@@ -149,20 +149,17 @@ public class AppController implements PhotoImagesListener, VideoListener, com.fa
         SLog.m465i("App Controller pid: {}", Integer.valueOf(Process.myPid()));
         this.mServiceConnection = new VineServiceConnection(this.mContext, this);
         context.bindService(new Intent(context, (Class<?>) VineService.class), this.mServiceConnection, 1);
-        context.registerReceiver(new C03701(), new IntentFilter(BC_SEND_LOOPS), CrossConstants.BROADCAST_PERMISSION, null);
         refreshLoopSendingAlarm(System.currentTimeMillis());
         context.registerReceiver(new C03712(), new IntentFilter(UploadManager.BC_INVALIDATE_CACHE), CrossConstants.BROADCAST_PERMISSION, null);
     }
 
-    class C03701 extends BroadcastReceiver {
-        C03701() {
-        }
-
+    private final Runnable mSendLoopsRunnable = new Runnable() {
         @Override
-        public void onReceive(Context context, Intent intent) {
+        public void run() {
+            AppController.this.mHandler.postDelayed(this, AppController.this.mLoopCountSubmissionInterval);
             AppController.this.sendLoopCounts();
         }
-    }
+    };
 
     class C03712 extends BroadcastReceiver {
         C03712() {
@@ -177,8 +174,13 @@ public class AppController implements PhotoImagesListener, VideoListener, com.fa
     }
 
     public void refreshLoopSendingAlarm(long fisrtRunTime) {
-        AlarmManager am = (AlarmManager) this.mContext.getSystemService("alarm");
-        am.setRepeating(0, fisrtRunTime, this.mLoopCountSubmissionInterval, PendingIntent.getBroadcast(this.mContext, 0, new Intent(BC_SEND_LOOPS).setPackage(this.mContext.getPackageName()), 134217728));
+        PendingIntent oldAlarm = PendingIntent.getBroadcast(this.mContext, 0, new Intent(BC_SEND_LOOPS).setPackage(this.mContext.getPackageName()), PendingIntent.FLAG_NO_CREATE);
+        if (oldAlarm != null) {
+            ((AlarmManager) this.mContext.getSystemService("alarm")).cancel(oldAlarm);
+            oldAlarm.cancel();
+        }
+        this.mHandler.removeCallbacks(this.mSendLoopsRunnable);
+        this.mHandler.postDelayed(this.mSendLoopsRunnable, Math.max(0L, fisrtRunTime - System.currentTimeMillis()));
     }
 
     public void setSessionKey(String key) {
@@ -278,6 +280,7 @@ public class AppController implements PhotoImagesListener, VideoListener, com.fa
         if (!getLoginStatus().equals(Session.LoginStatus.LOGGED_OUT)) {
             String cachedKey = getActiveSession().getSessionKey();
             Util.getDefaultSharedPrefs(this.mContext).edit().clear().commit();
+            co.vine.android.util.FollowState.clear(this.mContext);
             clearDbAll();
             clearFileCache();
             clearAccount();

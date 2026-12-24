@@ -51,7 +51,7 @@ public class LinkTouchListener implements View.OnTouchListener {
             this.mLastUrlDownY = y;
         }
         int offset = layout.getOffsetForHorizontal(line, translatedX);
-        StyledClickableSpan[] link = (StyledClickableSpan[]) this.mSpannable.getSpans(offset, offset, StyledClickableSpan.class);
+        StyledClickableSpan[] link = this.mSpannable.getSpans(offset, offset, StyledClickableSpan.class);
         Log.v(VineAPI.RESOURCE_SHARED, "size is " + link.length);
         StyledClickableSpan selectedLink = this.mSpan;
         TextView textView = this.mTextView;

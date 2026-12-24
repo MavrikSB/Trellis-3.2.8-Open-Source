@@ -150,12 +150,12 @@ public class Parser {
 
         public Info clone() {
             Info i = new Info();
-            i.cppNames = this.cppNames != null ? (String[]) this.cppNames.clone() : null;
-            i.javaNames = this.javaNames != null ? (String[]) this.javaNames.clone() : null;
-            i.annotations = this.annotations != null ? (String[]) this.annotations.clone() : null;
-            i.primitiveTypes = this.primitiveTypes != null ? (String[]) this.primitiveTypes.clone() : null;
-            i.pointerTypes = this.pointerTypes != null ? (String[]) this.pointerTypes.clone() : null;
-            i.genericTypes = this.genericTypes != null ? (String[]) this.genericTypes.clone() : null;
+            i.cppNames = this.cppNames != null ? this.cppNames.clone() : null;
+            i.javaNames = this.javaNames != null ? this.javaNames.clone() : null;
+            i.annotations = this.annotations != null ? this.annotations.clone() : null;
+            i.primitiveTypes = this.primitiveTypes != null ? this.primitiveTypes.clone() : null;
+            i.pointerTypes = this.pointerTypes != null ? this.pointerTypes.clone() : null;
+            i.genericTypes = this.genericTypes != null ? this.genericTypes.clone() : null;
             i.cast = this.cast;
             i.define = this.define;
             i.forwardDeclared = this.forwardDeclared;
@@ -587,7 +587,7 @@ public class Parser {
         }
 
         String get(String key) {
-            String value = (String) super.get((Object) key);
+            String value = super.get((Object) key);
             return (value != null || this.defaults == null) ? value : this.defaults.get(key);
         }
     }
@@ -1657,7 +1657,7 @@ public class Parser {
             token3.spacing = IOUtils.LINE_SEPARATOR_UNIX;
             tokens.add(token3);
         }
-        this.tokenArray = (Token[]) tokens.toArray(new Token[tokens.size()]);
+        this.tokenArray = tokens.toArray(new Token[tokens.size()]);
         this.tokenIndex = 0;
         Writer out = outputFile != null ? new FileWriter(outputFile) : new C12241();
         LinkedList<Info> infoList = this.infoMap.get((String) null);
@@ -1732,7 +1732,7 @@ public class Parser {
                 parse((File) null, f);
             }
         }
-        parse(targetFile, (File[]) clsFiles.toArray(new File[clsFiles.size()]));
+        parse(targetFile, clsFiles.toArray(new File[clsFiles.size()]));
         return targetFile;
     }
 }

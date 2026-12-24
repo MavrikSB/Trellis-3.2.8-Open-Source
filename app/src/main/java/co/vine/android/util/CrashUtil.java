@@ -133,7 +133,7 @@ public class CrashUtil {
             commandLine.add("-d");
             commandLine.add("V");
             String[] last = new String[lineCount + ignoreCount];
-            Process process = Runtime.getRuntime().exec((String[]) commandLine.toArray(new String[commandLine.size()]));
+            Process process = Runtime.getRuntime().exec(commandLine.toArray(new String[commandLine.size()]));
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(process.getInputStream()));
             int n = 0;
             boolean hasMore = false;

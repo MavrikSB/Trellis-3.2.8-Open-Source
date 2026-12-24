@@ -28,7 +28,7 @@ public final class ByteString implements Serializable {
         if (data == null) {
             throw new IllegalArgumentException("data == null");
         }
-        return new ByteString((byte[]) data.clone());
+        return new ByteString(data.clone());
     }
 
     public static ByteString m2469of(byte[] data, int offset, int byteCount) {
@@ -139,7 +139,7 @@ public final class ByteString implements Serializable {
         for (int i = 0; i < this.data.length; i++) {
             byte c = this.data[i];
             if (c >= 65 && c <= 90) {
-                byte[] lowercase = (byte[]) this.data.clone();
+                byte[] lowercase = this.data.clone();
                 lowercase[i] = (byte) (c + 32);
                 for (int i2 = i + 1; i2 < lowercase.length; i2++) {
                     byte c2 = lowercase[i2];
@@ -157,7 +157,7 @@ public final class ByteString implements Serializable {
         for (int i = 0; i < this.data.length; i++) {
             byte c = this.data[i];
             if (c >= 97 && c <= 122) {
-                byte[] lowercase = (byte[]) this.data.clone();
+                byte[] lowercase = this.data.clone();
                 lowercase[i] = (byte) (c - 32);
                 for (int i2 = i + 1; i2 < lowercase.length; i2++) {
                     byte c2 = lowercase[i2];
@@ -180,7 +180,7 @@ public final class ByteString implements Serializable {
     }
 
     public byte[] toByteArray() {
-        return (byte[]) this.data.clone();
+        return this.data.clone();
     }
 
     public void write(OutputStream out) throws IOException {

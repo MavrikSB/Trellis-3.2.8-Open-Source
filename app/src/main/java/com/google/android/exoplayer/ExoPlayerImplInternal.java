@@ -450,7 +450,7 @@ final class ExoPlayerImplInternal implements Handler.Callback {
     private <T> void sendMessageInternal(int what, Object obj) throws ExoPlaybackException {
         try {
             Pair<ExoPlayer.ExoPlayerComponent, Object> targetAndMessage = (Pair) obj;
-            ((ExoPlayer.ExoPlayerComponent) targetAndMessage.first).handleMessage(what, targetAndMessage.second);
+            (targetAndMessage.first).handleMessage(what, targetAndMessage.second);
             synchronized (this) {
                 this.customMessagesProcessed++;
                 notifyAll();

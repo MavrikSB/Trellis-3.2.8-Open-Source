@@ -57,7 +57,7 @@ public class MediaMetadataExtractorThumbnailExtractor implements ThumbnailExtrac
             long timestamp = -1;
             while (!MediaMetadataExtractorThumbnailExtractor.this.mExit) {
                 try {
-                    timestamp = ((Long) MediaMetadataExtractorThumbnailExtractor.this.mTimestamps.take()).longValue();
+                    timestamp = (MediaMetadataExtractorThumbnailExtractor.this.mTimestamps.take()).longValue();
                 } catch (InterruptedException e2) {
                     MediaMetadataExtractorThumbnailExtractor.this.mExit = true;
                 }

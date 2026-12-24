@@ -68,7 +68,7 @@ public final class ConnectionSpec {
     private ConnectionSpec supportedSpec(SSLSocket sslSocket) {
         List<String> supportedCipherSuites = Util.intersect(Arrays.asList(this.cipherSuites), Arrays.asList(sslSocket.getSupportedCipherSuites()));
         List<String> supportedTlsVersions = Util.intersect(Arrays.asList(this.tlsVersions), Arrays.asList(sslSocket.getSupportedProtocols()));
-        return new Builder(this).cipherSuites((String[]) supportedCipherSuites.toArray(new String[supportedCipherSuites.size()])).tlsVersions((String[]) supportedTlsVersions.toArray(new String[supportedTlsVersions.size()])).build();
+        return new Builder(this).cipherSuites(supportedCipherSuites.toArray(new String[supportedCipherSuites.size()])).tlsVersions(supportedTlsVersions.toArray(new String[supportedTlsVersions.size()])).build();
     }
 
     public boolean equals(Object other) {

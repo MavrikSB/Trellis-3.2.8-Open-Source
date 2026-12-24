@@ -24,7 +24,7 @@ public class CacheDataSink implements DataSink {
     }
 
     public CacheDataSink(Cache cache, long maxCacheFileSize) {
-        this.cache = (Cache) Assertions.checkNotNull(cache);
+        this.cache = Assertions.checkNotNull(cache);
         this.maxCacheFileSize = maxCacheFileSize;
     }
 

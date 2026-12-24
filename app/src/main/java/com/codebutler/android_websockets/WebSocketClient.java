@@ -38,7 +38,8 @@ public class WebSocketClient {
     private List<BasicNameValuePair> mExtraHeaders;
     private Handler mHandler;
     private Listener mListener;
-    private Socket mSocket;
+    private volatile Socket mSocket;
+    private volatile boolean mClosed;
     private Thread mThread;
     private URI mURI;
     private final Object mSendLock = new Object();
@@ -105,6 +106,9 @@ public class WebSocketClient {
                 URI origin = new URI("https", "//" + WebSocketClient.this.mURI.getHost(), null);
                 SocketFactory factory = WebSocketClient.this.getSSLSocketFactory();
                 WebSocketClient.this.mSocket = factory.createSocket(WebSocketClient.this.mURI.getHost(), 443);
+                if (WebSocketClient.this.mClosed) {
+                    return;
+                }
                 PrintWriter out = new PrintWriter(WebSocketClient.this.mSocket.getOutputStream());
                 out.print("GET " + path + " HTTP/1.1\r\n");
                 out.print("Upgrade: websocket\r\n");
@@ -162,14 +166,26 @@ public class WebSocketClient {
             } catch (Exception ex3) {
                 WebSocketClient.this.mListener.onError(ex3);
                 WebSocketClient.this.mConnectionFlag = 0;
+            } finally {
+                WebSocketClient.this.closeSocket();
             }
         }
     }
 
     public void disconnect() {
+        this.mClosed = true;
         this.mConnectionFlag = 0;
-        if (this.mSocket != null) {
-            this.mHandler.post(new RunnableC05852());
+        this.mHandler.post(new RunnableC05852());
+    }
+
+    private void closeSocket() {
+        Socket socket = this.mSocket;
+        if (socket != null) {
+            try {
+                socket.close();
+            } catch (IOException ex) {
+                Log.d(TAG, "Error while disconnecting", ex);
+            }
         }
     }
 
@@ -179,14 +195,9 @@ public class WebSocketClient {
 
         @Override
         public void run() {
-            try {
-                WebSocketClient.this.mSocket.close();
-                Log.d("RTC", "WebSocket disconnected");
-                WebSocketClient.this.mSocket = null;
-            } catch (IOException ex) {
-                Log.d(WebSocketClient.TAG, "Error while disconnecting", ex);
-                WebSocketClient.this.mListener.onError(ex);
-            }
+            WebSocketClient.this.closeSocket();
+            WebSocketClient.this.mSocket = null;
+            WebSocketClient.this.mHandlerThread.quit();
         }
     }
 

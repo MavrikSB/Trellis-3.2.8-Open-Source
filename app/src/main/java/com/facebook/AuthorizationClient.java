@@ -258,7 +258,7 @@ public class AuthorizationClient implements Serializable {
         @Override
         public void onCompleted(Response response) {
             try {
-                GraphUser user = (GraphUser) response.getGraphObjectAs(GraphUser.class);
+                GraphUser user = response.getGraphObjectAs(GraphUser.class);
                 if (user != null) {
                     this.val$fbids.add(user.getId());
                 }
@@ -278,7 +278,7 @@ public class AuthorizationClient implements Serializable {
         public void onCompleted(Response response) {
             GraphObjectList<GraphObject> data;
             try {
-                GraphMultiResult result = (GraphMultiResult) response.getGraphObjectAs(GraphMultiResult.class);
+                GraphMultiResult result = response.getGraphObjectAs(GraphMultiResult.class);
                 if (result != null && (data = result.getData()) != null && data.size() == 1) {
                     GraphObject permissions = data.get(0);
                     this.val$tokenPermissions.addAll(permissions.asMap().keySet());

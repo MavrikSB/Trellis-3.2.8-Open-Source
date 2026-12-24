@@ -106,7 +106,7 @@ public final class Headers {
         if (namesAndValues == null || namesAndValues.length % 2 != 0) {
             throw new IllegalArgumentException("Expected alternating header names and values");
         }
-        String[] namesAndValues2 = (String[]) namesAndValues.clone();
+        String[] namesAndValues2 = namesAndValues.clone();
         for (int i = 0; i < namesAndValues2.length; i++) {
             if (namesAndValues2[i] == null) {
                 throw new IllegalArgumentException("Headers cannot be null");

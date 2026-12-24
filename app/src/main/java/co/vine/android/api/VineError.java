@@ -64,4 +64,9 @@ public class VineError implements Parcelable {
         }
         return false;
     }
+
+    @Override
+    public int hashCode() {
+        return this.errorCode;
+    }
 }

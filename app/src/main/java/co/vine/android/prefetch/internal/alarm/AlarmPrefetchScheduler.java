@@ -24,7 +24,7 @@ public class AlarmPrefetchScheduler implements PreftechScheduler {
         }
         cancel(prefetchManager);
         long timeMs = prefetchManager.getNextFetchDelay(canSyncSoon);
-        schedule(prefetchManager.getApplicationContext(), timeMs);
+        schedule(prefetchManager.getApplicationContext(), AlarmManager.ELAPSED_REALTIME_WAKEUP, timeMs);
         if (SLog.sLogsOn) {
             this.mLogger.m506i("Scheduled next sync to be {}s later.", Long.valueOf(timeMs / 1000));
             FileLogger.getLogger(LogReaderTask.PREFETCH_LOG).write("Next sync scheduled at {}s", Long.valueOf(timeMs));
@@ -32,9 +32,9 @@ public class AlarmPrefetchScheduler implements PreftechScheduler {
         return (int) (timeMs / 1000);
     }
 
-    private void schedule(Context context, long timeMs) {
+    private void schedule(Context context, int alarmType, long timeMs) {
         AlarmManager am = (AlarmManager) context.getSystemService("alarm");
-        am.set(2, SystemClock.elapsedRealtime() + timeMs, getPendingIntent(context, false));
+        am.set(alarmType, SystemClock.elapsedRealtime() + timeMs, getPendingIntent(context, false));
     }
 
     private PendingIntent getPendingIntent(Context context, boolean manual) {
@@ -62,6 +62,6 @@ public class AlarmPrefetchScheduler implements PreftechScheduler {
 
     @Override
     public void scheduleFailedFetch(PrefetchManager prefetchManager) {
-        schedule(prefetchManager.getApplicationContext(), 300000L);
+        schedule(prefetchManager.getApplicationContext(), AlarmManager.ELAPSED_REALTIME, 300000L);
     }
 }

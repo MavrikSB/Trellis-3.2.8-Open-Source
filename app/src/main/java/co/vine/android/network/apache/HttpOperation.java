@@ -39,7 +39,7 @@ public class HttpOperation extends NetworkOperation<HttpRequestBase, HttpClient,
 
     @Override
     public void addHeader(String name, String value) {
-        ((HttpRequestBase) this.mHttpRequestBuilder).addHeader(name, value);
+        (this.mHttpRequestBuilder).addHeader(name, value);
     }
 
     @Override
@@ -84,7 +84,7 @@ public class HttpOperation extends NetworkOperation<HttpRequestBase, HttpClient,
         try {
             try {
                 Log.d("VineNetwork", "http execute start " + httpReq.getURI());
-                HttpResponse resp = ((HttpClient) this.mHttpClient).execute(httpReq);
+                HttpResponse resp = (this.mHttpClient).execute(httpReq);
                 StatusLine statusLine = resp.getStatusLine();
                 Log.d("VineNetwork", "http execute complete " + statusLine.getStatusCode() + " " + httpReq.getURI());
                 int statusCode = statusLine.getStatusCode();

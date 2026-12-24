@@ -125,7 +125,7 @@ public class SmoothStreamingManifestParser {
         protected final Object getNormalizedAttribute(String key) {
             for (int i = 0; i < this.normalizedAttributes.size(); i++) {
                 Pair<String, Object> pair = this.normalizedAttributes.get(i);
-                if (((String) pair.first).equals(key)) {
+                if ((pair.first).equals(key)) {
                     return pair.second;
                 }
             }
@@ -507,8 +507,8 @@ public class SmoothStreamingManifestParser {
                 for (int i = 0; i < split.length; i++) {
                     Pair<Integer, Integer> spsParameters = CodecSpecificDataUtil.parseSpsNalUnit(split[i]);
                     if (spsParameters != null) {
-                        this.profile = ((Integer) spsParameters.first).intValue();
-                        this.level = ((Integer) spsParameters.second).intValue();
+                        this.profile = (spsParameters.first).intValue();
+                        this.level = (spsParameters.second).intValue();
                     }
                     this.csd.add(split[i]);
                 }

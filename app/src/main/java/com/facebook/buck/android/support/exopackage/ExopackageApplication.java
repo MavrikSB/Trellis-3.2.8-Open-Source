@@ -33,7 +33,7 @@ public abstract class ExopackageApplication<T extends ApplicationLike> extends A
 
     private synchronized void ensureDelegate() {
         if (this.delegate == null) {
-            this.delegate = (T) createDelegate();
+            this.delegate = createDelegate();
         }
     }
 

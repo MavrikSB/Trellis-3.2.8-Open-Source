@@ -170,7 +170,7 @@ public class Request {
         @Override
         public void onCompleted(Response response) {
             if (this.val$callback != null) {
-                this.val$callback.onCompleted((GraphUser) response.getGraphObjectAs(GraphUser.class), response);
+                this.val$callback.onCompleted(response.getGraphObjectAs(GraphUser.class), response);
             }
         }
     }
@@ -553,7 +553,7 @@ public class Request {
         @Override
         public void run() {
             for (Pair<Callback, Response> pair : this.val$callbacks) {
-                ((Callback) pair.first).onCompleted((Response) pair.second);
+                (pair.first).onCompleted(pair.second);
             }
             List<RequestBatch.Callback> batchCallbacks = this.val$requests.getCallbacks();
             for (RequestBatch.Callback batchCallback : batchCallbacks) {
@@ -859,7 +859,7 @@ public class Request {
 
     private static <T extends GraphObject> List<T> typedListFromResponse(Response response, Class<T> cls) {
         GraphObjectList<GraphObject> data;
-        GraphMultiResult graphMultiResult = (GraphMultiResult) response.getGraphObjectAs(GraphMultiResult.class);
+        GraphMultiResult graphMultiResult = response.getGraphObjectAs(GraphMultiResult.class);
         if (graphMultiResult == null || (data = graphMultiResult.getData()) == null) {
             return null;
         }

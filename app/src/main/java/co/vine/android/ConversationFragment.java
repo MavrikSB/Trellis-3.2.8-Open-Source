@@ -357,6 +357,9 @@ public class ConversationFragment extends BaseCursorListFragment implements View
         activity.registerReceiver(this.mMuteChangeReceiver, MuteUtil.MUTE_INTENT_FILTER, CrossConstants.BROADCAST_PERMISSION, null);
         if (this.mCursorAdapter.getCursor() == null) {
             initLoader();
+        } else if (!this.mFetched) {
+            this.mFetchWasInitial = true;
+            fetchContent(3);
         }
         if (!this.mBound) {
             SLog.dWithTag(TAG, "Will bind to VineUploadService now");
@@ -930,6 +933,12 @@ public class ConversationFragment extends BaseCursorListFragment implements View
             PendingRequest req = ConversationFragment.this.removeRequest(reqId);
             if (req != null && conversationRowId == ConversationFragment.this.mConversationRowId) {
                 ConversationFragment.this.hideProgress(3);
+                if (statusCode != 200 && ConversationFragment.this.mConversationId > 0) {
+                    ConversationFragment.this.mFetched = false;
+                    if (ConversationFragment.this.mCursorAdapter.isEmpty()) {
+                        Util.showCenteredToast(ConversationFragment.this.getActivity(), R.string.error_server);
+                    }
+                }
                 if (empty) {
                     ConversationFragment.this.showSadface(true, false);
                 } else {

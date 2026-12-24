@@ -209,7 +209,7 @@ public final class Processor {
         for (String args2 : this.mCommand) {
             SLog.m447d("Add arg '{}'", args2);
         }
-        return process((String[]) this.mCommand.toArray(new String[this.mCommand.size()]));
+        return process(this.mCommand.toArray(new String[this.mCommand.size()]));
     }
 
     static class C1CpuFilter implements FileFilter {

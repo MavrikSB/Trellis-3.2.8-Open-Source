@@ -205,7 +205,7 @@ public class HybridPostCursor extends GroupCursor<VinePost> {
 
     public void markLast() {
         if (this.mList != null) {
-            ((VinePost) this.mList.get(this.mList.size() - 1)).isLast = true;
+            (this.mList.get(this.mList.size() - 1)).isLast = true;
         }
     }
 }

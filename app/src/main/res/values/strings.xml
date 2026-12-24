@@ -708,6 +708,7 @@ looping videos"</string>
     <string name="uploading_text">"Uploading the video to Vine's servers"</string>
     <string name="use_your_address_book">We’ll use your address book to find your friends on Vine.</string>
     <string name="user_blocked">%s has been blocked.</string>
+    <string name="user_not_found">"This account doesn't exist anymore."</string>
     <string name="user_blocked_error">An error occurred while trying to block this user.</string>
     <string name="user_followers">Followers</string>
     <string name="user_following">Following</string>

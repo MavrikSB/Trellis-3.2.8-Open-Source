@@ -82,13 +82,13 @@ public class VideoCache<T> extends UrlResourceCache<VideoKey, UrlVideo, File, T>
     public String getFile(long ownerId, VideoKey key, boolean peekOnly) {
         UrlVideo video = get(ownerId, key, key.url, true, peekOnly);
         if (video != null) {
-            return ((File) video.value).getAbsolutePath();
+            return (video.value).getAbsolutePath();
         }
         return null;
     }
 
     public UrlVideo get(long ownerId, VideoKey key) {
-        return (UrlVideo) super.get(ownerId, key, key.url, true);
+        return super.get(ownerId, key, key.url, true);
     }
 
     private static DiskLruCache getCacheInstance(Context context) {
@@ -381,7 +381,7 @@ public class VideoCache<T> extends UrlResourceCache<VideoKey, UrlVideo, File, T>
     }
 
     public String peekPath(VideoKey key) {
-        UrlVideo video = (UrlVideo) super.peek(key);
+        UrlVideo video = super.peek(key);
         if (video != null) {
             return video.url;
         }

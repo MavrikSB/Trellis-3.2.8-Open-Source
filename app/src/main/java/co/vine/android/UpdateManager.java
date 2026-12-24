@@ -3,6 +3,9 @@ package co.vine.android;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -11,13 +14,22 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.database.Cursor;
+import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.support.v4.content.FileProvider;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.BulletSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
 import android.widget.Toast;
 
+import co.vine.android.service.NotificationChannels;
+import co.vine.android.util.CommonUtil;
 import co.vine.android.util.CrashUtil;
 import co.vine.android.util.Util;
 
@@ -132,6 +144,38 @@ public final class UpdateManager {
                 public void onError() {
                 }
         });
+    }
+
+    public static void notifyIfNewBuild(Context context) {
+        try {
+            SharedPreferences prefs = Util.getDefaultSharedPrefs(context);
+            long now = System.currentTimeMillis();
+            if (Math.abs(now - prefs.getLong(UpdateConfig.PREF_LAST_NOTIFY_CHECK, 0L)) < CommonUtil.HOUR_MILLIS) {
+                return;
+            }
+            UpdateInfo info = fetchLatest(context);
+            if (info == null) {
+                return;
+            }
+            prefs.edit().putLong(UpdateConfig.PREF_LAST_NOTIFY_CHECK, now).apply();
+            NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager == null || !info.newer || info.build <= prefs.getInt(UpdateConfig.PREF_LAST_NOTIFIED_BUILD, 0)) {
+                return;
+            }
+            NotificationChannels.ensure(context);
+            Intent intent = new Intent(context, UpdatesActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(context, NotificationChannels.UPDATES) : new Notification.Builder(context);
+            builder.setSmallIcon(R.drawable.ic_vine_status_bar)
+                    .setContentTitle(context.getString(R.string.updates_available_title))
+                    .setContentText(context.getString(R.string.updates_new_build, info.version))
+                    .setContentIntent(PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT))
+                    .setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_LIGHTS)
+                    .setAutoCancel(true);
+            manager.notify("update", 1, builder.build());
+            prefs.edit().putInt(UpdateConfig.PREF_LAST_NOTIFIED_BUILD, info.build).apply();
+        } catch (Exception e) {
+            CrashUtil.logException(e);
+        }
     }
 
     public static void checkForUpdate(final Context context, final UpdateCallback callback) {
@@ -305,6 +349,51 @@ public final class UpdateManager {
         }
     }
 
+    static CharSequence formatNotes(String markdown) {
+        SpannableStringBuilder out = new SpannableStringBuilder();
+        boolean gap = false;
+        boolean afterHeading = false;
+        for (String raw : markdown.replace("`", "").split("\\r?\\n")) {
+            String line = raw.trim();
+            if (line.isEmpty()) {
+                gap = true;
+                continue;
+            }
+            int level = 0;
+            while (level < line.length() && level < 6 && line.charAt(level) == '#') {
+                level++;
+            }
+            boolean heading = level > 0 && level < line.length() && line.charAt(level) == ' ';
+            boolean bullet = line.startsWith("- ") || line.startsWith("* ");
+            if (heading) {
+                line = line.substring(level).trim();
+            } else if (bullet) {
+                line = line.substring(2).trim();
+            }
+            if (out.length() > 0) {
+                out.append(heading || (gap && !afterHeading) ? "\n\n" : "\n");
+            }
+            int start = out.length();
+            String[] parts = line.split("\\*\\*", -1);
+            for (int i = 0; i < parts.length; i++) {
+                int partStart = out.length();
+                out.append(parts[i]);
+                if (i % 2 == 1 && i < parts.length - 1) {
+                    out.setSpan(new StyleSpan(Typeface.BOLD), partStart, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+            }
+            if (heading) {
+                out.setSpan(new StyleSpan(Typeface.BOLD), start, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                out.setSpan(new RelativeSizeSpan(level == 1 ? 1.3f : level == 2 ? 1.15f : 1.0f), start, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            } else if (bullet) {
+                out.setSpan(new BulletSpan(16), start, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            gap = false;
+            afterHeading = heading;
+        }
+        return out;
+    }
+
     public static void maybeShowChangelogPopup(final Activity activity) {
         try {
             final Context app = activity.getApplicationContext();
@@ -344,7 +433,7 @@ public final class UpdateManager {
                                         }
                                         new AlertDialog.Builder(activity)
                                         .setTitle(R.string.updates_changelog_popup_title)
-                                        .setMessage(message)
+                                        .setMessage(formatNotes(message))
                                         .setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
                                                 @Override
                                                 public void onClick(DialogInterface dialog, int which) {

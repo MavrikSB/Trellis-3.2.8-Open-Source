@@ -94,7 +94,7 @@ public class PhotoImagesCache<T> extends UrlResourceCache<ImageKey, UrlImage, Im
     }
 
     public UrlImage get(long ownerId, ImageKey key) {
-        return (UrlImage) super.get(ownerId, key, key.url, true);
+        return super.get(ownerId, key, key.url, true);
     }
 
     @Override
@@ -337,7 +337,7 @@ public class PhotoImagesCache<T> extends UrlResourceCache<ImageKey, UrlImage, Im
     }
 
     public Bitmap peekBitmap(ImageKey key) {
-        UrlImage image = (UrlImage) super.peek(key);
+        UrlImage image = super.peek(key);
         if (image != null) {
             return image.bitmap;
         }

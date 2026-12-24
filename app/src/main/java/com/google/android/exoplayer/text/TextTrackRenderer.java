@@ -39,9 +39,9 @@ public class TextTrackRenderer extends TrackRenderer implements Handler.Callback
     }
 
     public TextTrackRenderer(SampleSource source, SubtitleParser subtitleParser, TextRenderer textRenderer, Looper textRendererLooper) {
-        this.source = (SampleSource) Assertions.checkNotNull(source);
-        this.subtitleParser = (SubtitleParser) Assertions.checkNotNull(subtitleParser);
-        this.textRenderer = (TextRenderer) Assertions.checkNotNull(textRenderer);
+        this.source = Assertions.checkNotNull(source);
+        this.subtitleParser = Assertions.checkNotNull(subtitleParser);
+        this.textRenderer = Assertions.checkNotNull(textRenderer);
         this.textRendererHandler = textRendererLooper == null ? null : new Handler(textRendererLooper, this);
         this.formatHolder = new MediaFormatHolder();
         this.sampleHolder = new SampleHolder(true);

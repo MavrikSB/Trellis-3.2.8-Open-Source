@@ -779,7 +779,7 @@ public class ConversationAdapter extends CursorAdapter implements HasVideoPlayer
 
             ListView listView = ConversationAdapter.this.mListView;
             int currentFirst = listView.getFirstVisiblePosition();
-            VinePrivateMessage msg = (VinePrivateMessage) ConversationAdapter.this.mMessages.get(currentFirst);
+            VinePrivateMessage msg = ConversationAdapter.this.mMessages.get(currentFirst);
             boolean currentHasVideo = msg != null && msg.hasVideo;
             View currentView = ConversationAdapter.this.getViewAt(currentFirst);
             float ratio = -1.0f;
@@ -795,7 +795,7 @@ public class ConversationAdapter extends CursorAdapter implements HasVideoPlayer
             SLog.m448d("Current First: {}, ratio: {}", Integer.valueOf(currentFirst), Float.valueOf(ratio));
             int currentNext = -1;
             if (ratio < 0.5d || currentFirst == -1 || !currentHasVideo) {
-                for (int nextPlayer = currentFirst + 1; nextPlayer < ConversationAdapter.this.getCount() && (next = (VinePrivateMessage) ConversationAdapter.this.mMessages.get(nextPlayer)) != null; nextPlayer++) {
+                for (int nextPlayer = currentFirst + 1; nextPlayer < ConversationAdapter.this.getCount() && (next = ConversationAdapter.this.mMessages.get(nextPlayer)) != null; nextPlayer++) {
                     if (next.hasVideo) {
                         currentNext = nextPlayer;
                         break;

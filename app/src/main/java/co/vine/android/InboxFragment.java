@@ -396,6 +396,7 @@ public class InboxFragment extends BaseCursorListFragment implements View.OnClic
     public void onOpened() {
         Activity a = getActivity();
         if (a != null) {
+            fetchContent(3, 5, true);
             a.startService(GCMNotificationService.getClearNotificationIntent(a, 2));
         }
         if (a instanceof HomeTabActivity) {
@@ -648,6 +649,11 @@ public class InboxFragment extends BaseCursorListFragment implements View.OnClic
                 InboxFragment.this.mLoadingMore = false;
                 InboxFragment.this.hideProgress(req.fetchType);
                 InboxFragment.this.onGetMessageInboxComplete(count);
+                if (!InboxFragment.this.isFetched(1) && InboxFragment.this.mInboxAdapter.isEmpty()) {
+                    InboxFragment.this.fetchContent(3, 1, true);
+                } else if (!InboxFragment.this.isFetched(4) && InboxFragment.this.mOtherAdapter.isEmpty()) {
+                    InboxFragment.this.fetchContent(3, 4, true);
+                }
                 switch (statusCode) {
                     case 200:
                         break;
@@ -738,6 +744,7 @@ public class InboxFragment extends BaseCursorListFragment implements View.OnClic
                         this.mListener.onClick(this, this.mContactEntryMap.get(Long.valueOf(id)));
                         break;
                 }
+                return;
             }
             onInboxCursorClicked((Cursor) this.mOtherAdapter.getItem(position2), v);
         }

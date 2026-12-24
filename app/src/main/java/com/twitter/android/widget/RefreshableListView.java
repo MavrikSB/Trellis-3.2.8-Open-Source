@@ -778,7 +778,7 @@ public class RefreshableListView extends SdkListView implements TopScrollable {
             } catch (IndexOutOfBoundsException e) {
                 int numHeaders = RefreshableListView.this.mHeaderViewInfos.size();
                 if (position < numHeaders) {
-                    return ((ListView.FixedViewInfo) RefreshableListView.this.mHeaderViewInfos.get(position)).isSelectable;
+                    return (RefreshableListView.this.mHeaderViewInfos.get(position)).isSelectable;
                 }
                 int adjPosition = position - numHeaders;
                 int adapterCount = 0;
@@ -786,7 +786,7 @@ public class RefreshableListView extends SdkListView implements TopScrollable {
                     return RefreshableListView.this.mAdapter.isEnabled(adjPosition);
                 }
                 try {
-                    return ((ListView.FixedViewInfo) RefreshableListView.this.mFooterViewInfos.get(adjPosition - adapterCount)).isSelectable;
+                    return (RefreshableListView.this.mFooterViewInfos.get(adjPosition - adapterCount)).isSelectable;
                 } catch (Exception e2) {
                     CrashUtil.logException(e2);
                     return false;
@@ -804,7 +804,7 @@ public class RefreshableListView extends SdkListView implements TopScrollable {
             } catch (IndexOutOfBoundsException e) {
                 int numHeaders = RefreshableListView.this.mHeaderViewInfos.size();
                 if (position < numHeaders) {
-                    return ((ListView.FixedViewInfo) RefreshableListView.this.mHeaderViewInfos.get(position)).isSelectable;
+                    return (RefreshableListView.this.mHeaderViewInfos.get(position)).isSelectable;
                 }
                 int adjPosition = position - numHeaders;
                 int adapterCount = 0;
@@ -812,7 +812,7 @@ public class RefreshableListView extends SdkListView implements TopScrollable {
                     return RefreshableListView.this.mAdapter.isEnabled(adjPosition);
                 }
                 try {
-                    return ((ListView.FixedViewInfo) RefreshableListView.this.mFooterViewInfos.get(adjPosition - adapterCount)).isSelectable;
+                    return (RefreshableListView.this.mFooterViewInfos.get(adjPosition - adapterCount)).isSelectable;
                 } catch (Exception e2) {
                     CrashUtil.logException(e2);
                     return false;

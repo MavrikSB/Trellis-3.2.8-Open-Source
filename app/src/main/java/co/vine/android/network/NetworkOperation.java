@@ -172,6 +172,8 @@ public abstract class NetworkOperation<T, K, L> {
                 this.uploadKey = result.mResult.uploadKey;
                 retries = retries2 - 1;
             } catch (Exception e) {
+                this.exception = e;
+                retries = -1;
                 Log.e("VineNetwork", "request failed: " + (this.mCacheKey == null ? "unknown" : this.mCacheKey.url), e);
                 if (SLog.sLogsOn) {
                     String error = MessageFormatter.toStringMessage("Request failed: {} ({})", this.mCacheKey.url, e.getMessage());
@@ -211,8 +213,8 @@ public abstract class NetworkOperation<T, K, L> {
             this.statusCode = 200;
             this.mResults = new HttpResult[]{new HttpResult(200, null)};
             try {
-                sSavedDataSize += (long) ((byte[]) data.value).length;
-                this.mReader.readInput(this.statusCode, ((byte[]) data.value).length, new ByteArrayInputStream((byte[]) data.value));
+                sSavedDataSize += (long) (data.value).length;
+                this.mReader.readInput(this.statusCode, (data.value).length, new ByteArrayInputStream(data.value));
                 return true;
             } catch (Exception e) {
                 SLog.m459e("Failed to read from cache.", (Throwable) e);
@@ -243,7 +245,7 @@ public abstract class NetworkOperation<T, K, L> {
             if (data == null || data.value == null) {
                 throw new IOException("Failed to read response for " + this.mCacheKey.url);
             }
-            in = new ByteArrayInputStream((byte[]) data.value);
+            in = new ByteArrayInputStream(data.value);
             this.sLogger.timingStop();
             this.sLogger.m488d("Cached {}", this.mCacheKey.url);
             sFileLogger.write("{} cached.", this.mCacheKey.url);

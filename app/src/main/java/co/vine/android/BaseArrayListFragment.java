@@ -371,10 +371,10 @@ public class BaseArrayListFragment extends BaseAdapterFragment implements AbsLis
             }
             return;
         }
-        ListView l2 = this.mListView;
         if (!isEmpty()) {
-            l2.setVisibility(0);
-        } else if (this.mEmptyProgress != null) {
+            this.mListView.setVisibility(0);
+        }
+        if (this.mEmptyProgress != null) {
             this.mEmptyProgress.setVisibility(8);
         }
     }

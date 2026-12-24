@@ -188,7 +188,7 @@ public class NotificationSettingsFragment extends BaseArrayListFragment {
                 h.spinner.setAdapter((SpinnerAdapter) spinnerAdapter);
                 h.spinner.setOnItemSelectedListener(spinnerAdapter);
                 for (int i = 0; i < setting.choices.size(); i++) {
-                    if (((String) setting.choices.get(i).second).equals(setting.value)) {
+                    if ((setting.choices.get(i).second).equals(setting.value)) {
                         h.spinner.setSelection(i);
                         break;
                     }
@@ -309,7 +309,7 @@ public class NotificationSettingsFragment extends BaseArrayListFragment {
 
         @Override
         public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-            this.mSetting.value = (String) this.mSetting.choices.get(position).second;
+            this.mSetting.value = this.mSetting.choices.get(position).second;
             parent.setSelection(position);
         }
 

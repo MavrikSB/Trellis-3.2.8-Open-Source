@@ -533,5 +533,10 @@ public final class FileLruCache {
         public boolean equals(Object another) {
             return (another instanceof ModifiedFile) && compareTo((ModifiedFile) another) == 0;
         }
+
+        @Override
+        public int hashCode() {
+            return (((int) (this.modified ^ (this.modified >>> 32))) * 31) + this.file.hashCode();
+        }
     }
 }

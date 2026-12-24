@@ -109,7 +109,7 @@ public class CameraFrameMocker {
                 if (CameraFrameMocker.this.mIsResumed) {
                     CameraFrameMocker.this.mArtist.draw(startTime);
                     CameraFrameMocker.this.mCount++;
-                    ByteBuffer buffer = (ByteBuffer) CameraFrameMocker.this.mBufferQueue.poll();
+                    ByteBuffer buffer = CameraFrameMocker.this.mBufferQueue.poll();
                     if (buffer != null) {
                         int position = buffer.position();
                         CameraFrameMocker.this.mBitmap.copyPixelsToBuffer(buffer);

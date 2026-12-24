@@ -24,7 +24,7 @@ public class MediaCodecUtil {
         if (info == null) {
             return null;
         }
-        return (String) info.first;
+        return info.first;
     }
 
     private static synchronized Pair<String, MediaCodecInfo.CodecCapabilities> getMediaCodecInfo(String mimeType) {

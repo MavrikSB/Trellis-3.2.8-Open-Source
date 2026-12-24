@@ -424,7 +424,7 @@ public class Builder {
             if (this.paths.isEmpty()) {
                 addPaths(System.getProperty("user.dir"));
             }
-            return (String[]) this.paths.toArray(new String[this.paths.size()]);
+            return this.paths.toArray(new String[this.paths.size()]);
         }
 
         @Override
@@ -687,7 +687,7 @@ public class Builder {
         }
         for (String libraryName2 : map.keySet()) {
             LinkedList<Class> classList2 = map.get(libraryName2);
-            Class[] classArray = (Class[]) classList2.toArray(new Class[classList2.size()]);
+            Class[] classArray = classList2.toArray(new Class[classList2.size()]);
             File f2 = generateAndCompile(classArray, libraryName2);
             if (f2 != null) {
                 outputFiles.add(f2);
@@ -725,7 +725,7 @@ public class Builder {
                 }
             }
         }
-        File[] files = (File[]) outputFiles.toArray(new File[outputFiles.size()]);
+        File[] files = outputFiles.toArray(new File[outputFiles.size()]);
         if (this.jarPrefix != null && files.length > 0) {
             File jarFile = new File(this.jarPrefix + "-" + this.properties.get("platform.name") + ".jar");
             File d = jarFile.getParentFile();

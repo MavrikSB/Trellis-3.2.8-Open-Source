@@ -18,9 +18,9 @@ public abstract class Chunk implements Loader.Loadable {
 
     public Chunk(DataSource dataSource, DataSpec dataSpec, Format format, int trigger) {
         Assertions.checkState(dataSpec.length <= 2147483647L);
-        this.dataSource = (DataSource) Assertions.checkNotNull(dataSource);
-        this.dataSpec = (DataSpec) Assertions.checkNotNull(dataSpec);
-        this.format = (Format) Assertions.checkNotNull(format);
+        this.dataSource = Assertions.checkNotNull(dataSource);
+        this.dataSpec = Assertions.checkNotNull(dataSpec);
+        this.format = Assertions.checkNotNull(format);
         this.trigger = trigger;
     }
 

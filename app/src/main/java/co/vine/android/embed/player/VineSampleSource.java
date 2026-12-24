@@ -246,7 +246,7 @@ public class VineSampleSource {
                     frames.toArray(videoFrames);
                     this.mVideoSamples = new EncodedVideoSamples(videoBuffer.array(), videoFrames);
                     Log.i(VineSampleSource.TAG, "Reading samples took " + (System.currentTimeMillis() - startTime) + "ms");
-                    this.mAudioSamples = new EncodedAudioSamples(audioData, this.mAudioTrack, (AudioFrame[]) audioFrames.toArray(new AudioFrame[audioFrames.size()]), 1000 + lastTimestamp);
+                    this.mAudioSamples = new EncodedAudioSamples(audioData, this.mAudioTrack, audioFrames.toArray(new AudioFrame[audioFrames.size()]), 1000 + lastTimestamp);
                     extractor.release();
                 } catch (Exception e) {
                     throw new IOException(e);

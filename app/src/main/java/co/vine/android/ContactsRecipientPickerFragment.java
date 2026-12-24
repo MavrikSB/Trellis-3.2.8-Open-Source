@@ -97,7 +97,7 @@ public class ContactsRecipientPickerFragment extends BaseRecipientPickerFragment
             } else {
                 entries = new ArrayList<>();
                 while (cursor.moveToNext()) {
-                    ContactEntry entry2 = (ContactEntry) ContactsRecipientPickerFragment.this.mContactEntryMap.get(Long.valueOf(cursor.getLong(0)));
+                    ContactEntry entry2 = ContactsRecipientPickerFragment.this.mContactEntryMap.get(Long.valueOf(cursor.getLong(0)));
                     if (entry2 != null) {
                         entries.add(entry2);
                     }

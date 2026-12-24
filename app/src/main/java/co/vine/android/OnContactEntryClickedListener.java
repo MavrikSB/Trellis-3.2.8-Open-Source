@@ -16,7 +16,7 @@ public abstract class OnContactEntryClickedListener implements PromptDialogSuppo
     public void onClick(Fragment fragment, ContactEntry entry) {
         if (entry != null) {
             Set<String> keySet = entry.valueMimeMap.keySet();
-            this.mValues = (String[]) keySet.toArray(new String[keySet.size()]);
+            this.mValues = keySet.toArray(new String[keySet.size()]);
             this.mEntry = entry;
             PromptDialogSupportFragment p = PromptDialogSupportFragment.newInstance(0);
             p.setItems(this.mValues);

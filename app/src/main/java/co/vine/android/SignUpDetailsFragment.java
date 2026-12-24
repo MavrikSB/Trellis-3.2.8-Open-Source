@@ -56,7 +56,7 @@ public class SignUpDetailsFragment extends BaseFragment implements SpanClickList
         termsOfServiceView.setText(spanned);
         termsOfServiceView.setMovementMethod(LinkMovementMethod.getInstance());
         Spannable clickSpannable = (Spannable) termsOfServiceView.getText();
-        StyleSpan[] spans = (StyleSpan[]) spanned.getSpans(0, spanned.length(), StyleSpan.class);
+        StyleSpan[] spans = spanned.getSpans(0, spanned.length(), StyleSpan.class);
         Resources resources = getResources();
         int start = spanned.getSpanStart(spans[0]);
         int end = spanned.getSpanEnd(spans[0]);

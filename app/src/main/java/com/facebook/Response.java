@@ -99,7 +99,7 @@ public class Response {
         if (cls == null) {
             throw new NullPointerException("Must pass in a valid interface that extends GraphObject");
         }
-        return (T) this.graphObject.cast(cls);
+        return this.graphObject.cast(cls);
     }
 
     public final GraphObjectList<GraphObject> getGraphObjectList() {
@@ -110,7 +110,7 @@ public class Response {
         if (this.graphObjectList == null) {
             return null;
         }
-        return (GraphObjectList<T>) this.graphObjectList.castToListOf(cls);
+        return this.graphObjectList.castToListOf(cls);
     }
 
     public final HttpURLConnection getConnection() {
@@ -124,7 +124,7 @@ public class Response {
     public Request getRequestForPagedResults(PagingDirection direction) {
         String link = null;
         if (this.graphObject != null) {
-            PagedResults pagedResults = (PagedResults) this.graphObject.cast(PagedResults.class);
+            PagedResults pagedResults = this.graphObject.cast(PagedResults.class);
             PagingInfo pagingInfo = pagedResults.getPaging();
             if (pagingInfo != null) {
                 link = direction == PagingDirection.NEXT ? pagingInfo.getNext() : pagingInfo.getPrevious();

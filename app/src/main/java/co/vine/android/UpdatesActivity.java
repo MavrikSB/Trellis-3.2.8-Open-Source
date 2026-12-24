@@ -52,16 +52,17 @@ public class UpdatesActivity extends BaseControllerActionBarActivity implements 
                         mChangelog.setText(R.string.updates_error);
                         return;
                     }
-                    StringBuilder sb = new StringBuilder();
+                    android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
                     for (UpdateManager.ReleaseNotes notes : releases) {
                         if (notes == null) {
                             continue;
                         }
-                        sb.append("<b>Build ").append(notes.build).append("</b><br>");
-                        String body = notes.body.replace("`", "").trim().replace("\n", "<br>");
-                        sb.append(body).append("<br><br>");
+                        if (sb.length() > 0) {
+                            sb.append("\n\n\n");
+                        }
+                        sb.append(UpdateManager.formatNotes("# Build " + notes.build + "\n" + notes.body));
                     }
-                    mChangelog.setText(android.text.Html.fromHtml(sb.toString().trim()));
+                    mChangelog.setText(sb);
                 }
 
                 @Override
@@ -71,6 +72,14 @@ public class UpdatesActivity extends BaseControllerActionBarActivity implements 
                     }
                 }
         });
+    }
+
+    @Override
+    public void finish() {
+        if (isTaskRoot()) {
+            startActivity(new android.content.Intent(this, StartActivity.class));
+        }
+        super.finish();
     }
 
     private void refreshStatus() {

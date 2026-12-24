@@ -137,7 +137,7 @@ public class FocusPlugin extends BaseToolPlugin<Button> {
 
     @Override
     public void onAutoFocus(int x, int y) {
-        View indicator = this.mFocusIndicator != null ? (View) this.mFocusIndicator.get() : null;
+        View indicator = this.mFocusIndicator != null ? this.mFocusIndicator.get() : null;
         if (indicator != null) {
             int width = indicator.getMeasuredWidth();
             int height = indicator.getMeasuredHeight();

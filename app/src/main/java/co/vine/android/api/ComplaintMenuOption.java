@@ -15,7 +15,7 @@ public class ComplaintMenuOption implements Parcelable {
     public ComplaintMenuOption(Parcel in) {
         this.complaintType = in.readString();
         this.prompt = in.readString();
-        this.complaintChoices = (ComplaintChoice[]) in.createTypedArray(ComplaintChoice.CREATOR);
+        this.complaintChoices = in.createTypedArray(ComplaintChoice.CREATOR);
     }
 
     @Override

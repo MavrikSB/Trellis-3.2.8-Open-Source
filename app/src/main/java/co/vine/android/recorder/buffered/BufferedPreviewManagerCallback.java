@@ -333,7 +333,7 @@ public class BufferedPreviewManagerCallback implements PreviewManagerCallback {
         public void run() {
             while (BufferedPreviewManagerCallback.this.mRunAddBufferThread) {
                 if (BufferedPreviewManagerCallback.this.hasCamera()) {
-                    byte[] bytes = (byte[]) BufferedPreviewManagerCallback.this.mAddArray.poll();
+                    byte[] bytes = BufferedPreviewManagerCallback.this.mAddArray.poll();
                     if (bytes == null) {
                         try {
                             Thread.sleep(50L);
@@ -346,7 +346,7 @@ public class BufferedPreviewManagerCallback implements PreviewManagerCallback {
             }
             ArrayList<byte[]> unused = new ArrayList<>();
             while (true) {
-                byte[] bytes2 = (byte[]) BufferedPreviewManagerCallback.this.mAddArray.poll();
+                byte[] bytes2 = BufferedPreviewManagerCallback.this.mAddArray.poll();
                 if (bytes2 != null) {
                     if (BufferedPreviewManagerCallback.this.hasCamera()) {
                         BufferedPreviewManagerCallback.this.addCallbackBuffer(bytes2);

@@ -814,7 +814,7 @@ public abstract class BaseActionBarActivity extends ActionBarActivity implements
                 ViewParent parent = image.getParent();
                 View actionBar = findViewById(getResources().getIdentifier("action_bar", "id", getPackageName()));
                 if (actionBar instanceof View) {
-                    int parentHeight = ((View) actionBar).getHeight();
+                    int parentHeight = (actionBar).getHeight();
                     int imageHeight = image.getHeight();
                     if (parentHeight > imageHeight && imageHeight > 0) {
                         image.setTranslationY((parentHeight - imageHeight) / 2.0f);

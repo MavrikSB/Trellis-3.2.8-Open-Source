@@ -138,7 +138,7 @@ public class FavoritePeopleOnboardActivity extends BaseControllerActionBarActivi
         @Override
         public void onPhotoImageLoaded(HashMap<ImageKey, UrlImage> images) {
             for (int i = 0; i < FavoritePeopleOnboardActivity.this.mImagesToShow; i++) {
-                UrlImage image = images.get(FavoritePeopleOnboardActivity.this.mImageKeys.get(Long.valueOf(((VineUser) FavoritePeopleOnboardActivity.this.mUsers.get(i)).userId)));
+                UrlImage image = images.get(FavoritePeopleOnboardActivity.this.mImageKeys.get(Long.valueOf((FavoritePeopleOnboardActivity.this.mUsers.get(i)).userId)));
                 if (image != null && image.isValid()) {
                     FavoritePeopleOnboardActivity.this.setImage(i, image.bitmap);
                 }

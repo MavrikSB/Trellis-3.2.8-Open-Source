@@ -181,7 +181,7 @@ public final class Util {
     }
 
     public static <T> List<T> immutableList(T... elements) {
-        return Collections.unmodifiableList(Arrays.asList((T[]) elements.clone()));
+        return Collections.unmodifiableList(Arrays.asList(elements.clone()));
     }
 
     public static <K, V> Map<K, V> immutableMap(Map<K, V> map) {

@@ -349,11 +349,11 @@ public final class FragmentedMp4Extractor implements Extractor {
         int trackType = parseHdlr(mdia.getLeafAtomOfType(Atom.TYPE_hdlr).data);
         Assertions.checkState(trackType == 1936684398 || trackType == 1986618469);
         Pair<Integer, Long> header = parseTkhd(trak.getLeafAtomOfType(Atom.TYPE_tkhd).data);
-        int id = ((Integer) header.first).intValue();
+        int id = (header.first).intValue();
         long timescale = parseMdhd(mdia.getLeafAtomOfType(Atom.TYPE_mdhd).data);
         Atom.ContainerAtom stbl = mdia.getContainerAtomOfType(Atom.TYPE_minf).getContainerAtomOfType(Atom.TYPE_stbl);
         Pair<MediaFormat, TrackEncryptionBox[]> sampleDescriptions = parseStsd(stbl.getLeafAtomOfType(Atom.TYPE_stsd).data);
-        return new Track(id, trackType, timescale, (MediaFormat) sampleDescriptions.first, (TrackEncryptionBox[]) sampleDescriptions.second);
+        return new Track(id, trackType, timescale, sampleDescriptions.first, sampleDescriptions.second);
     }
 
     private static Pair<Integer, Long> parseTkhd(ParsableByteArray tkhd) {
@@ -391,12 +391,12 @@ public final class FragmentedMp4Extractor implements Extractor {
             int childAtomType = stsd.readInt();
             if (childAtomType == 1635148593 || childAtomType == 1635148595 || childAtomType == 1701733238) {
                 Pair<MediaFormat, TrackEncryptionBox> avc = parseAvcFromParent(stsd, childStartPosition, childAtomSize);
-                mediaFormat = (MediaFormat) avc.first;
-                trackEncryptionBoxes[i] = (TrackEncryptionBox) avc.second;
+                mediaFormat = avc.first;
+                trackEncryptionBoxes[i] = avc.second;
             } else if (childAtomType == 1836069985 || childAtomType == 1701733217) {
                 Pair<MediaFormat, TrackEncryptionBox> mp4a = parseMp4aFromParent(stsd, childStartPosition, childAtomSize);
-                mediaFormat = (MediaFormat) mp4a.first;
-                trackEncryptionBoxes[i] = (TrackEncryptionBox) mp4a.second;
+                mediaFormat = mp4a.first;
+                trackEncryptionBoxes[i] = mp4a.second;
             }
             stsd.setPosition(childStartPosition + childAtomSize);
         }
@@ -446,8 +446,8 @@ public final class FragmentedMp4Extractor implements Extractor {
             if (childAtomType == 1702061171) {
                 initializationData = parseEsdsFromParent(parent, childStartPosition);
                 Pair<Integer, Integer> audioSpecificConfig = com.google.android.exoplayer.util.CodecSpecificDataUtil.parseAudioSpecificConfig(initializationData);
-                sampleRate = ((Integer) audioSpecificConfig.first).intValue();
-                channelCount = ((Integer) audioSpecificConfig.second).intValue();
+                sampleRate = (audioSpecificConfig.first).intValue();
+                channelCount = (audioSpecificConfig.second).intValue();
             } else if (childAtomType == 1936289382) {
                 trackEncryptionBox = parseSinfFromParent(parent, childStartPosition, childAtomSize);
             }

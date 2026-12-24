@@ -253,7 +253,7 @@ final class HpackDraft09 {
             int size = headerBlock.size();
             for (int i = 0; i < size; i++) {
                 ByteString name = headerBlock.get(i).name.toAsciiLowercase();
-                Integer staticIndex = (Integer) HpackDraft09.NAME_TO_FIRST_INDEX.get(name);
+                Integer staticIndex = HpackDraft09.NAME_TO_FIRST_INDEX.get(name);
                 if (staticIndex != null) {
                     writeInt(staticIndex.intValue() + 1, 15, 0);
                     writeByteString(headerBlock.get(i).value);

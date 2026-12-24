@@ -367,7 +367,7 @@ public abstract class GenericVideoAdapter<T extends GenericFeedViewHolder> exten
             int count = 0;
             int index = Math.max(size - 3, 0);
             while (index < size) {
-                VineComment comment = (VineComment) arrayList.get(index);
+                VineComment comment = arrayList.get(index);
                 if (count < 3) {
                     switch (count) {
                         case 0:

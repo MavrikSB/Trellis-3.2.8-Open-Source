@@ -488,7 +488,7 @@ public class GCMNotificationService extends Service {
             Iterator<Integer> it = GCMNotificationService.this.mPendingNotificationGroups.iterator();
             while (it.hasNext()) {
                 int groupId = it.next().intValue();
-                NotificationGroup group = (NotificationGroup) GCMNotificationService.this.mPendingNotificationGroups.get(groupId);
+                NotificationGroup group = GCMNotificationService.this.mPendingNotificationGroups.get(groupId);
                 if (group.videoKeys.containsKey(erroredVideoKey)) {
                     group.videoKeys.put(erroredVideoKey, true);
                 }
@@ -505,7 +505,7 @@ public class GCMNotificationService extends Service {
             Iterator<Integer> it = GCMNotificationService.this.mPendingNotificationGroups.iterator();
             while (it.hasNext()) {
                 int groupId = it.next().intValue();
-                NotificationGroup group = (NotificationGroup) GCMNotificationService.this.mPendingNotificationGroups.get(groupId);
+                NotificationGroup group = GCMNotificationService.this.mPendingNotificationGroups.get(groupId);
                 if (group.avatarImageKey != null && erroredImageKey.equals(group.avatarImageKey)) {
                     group.avatarImageKey = null;
                 }
@@ -525,7 +525,7 @@ public class GCMNotificationService extends Service {
             Iterator<Integer> it = GCMNotificationService.this.mPendingNotificationGroups.iterator();
             while (it.hasNext()) {
                 int groupId = it.next().intValue();
-                NotificationGroup group = (NotificationGroup) GCMNotificationService.this.mPendingNotificationGroups.get(groupId);
+                NotificationGroup group = GCMNotificationService.this.mPendingNotificationGroups.get(groupId);
                 for (VideoKey videoKey : group.videoKeys.keySet()) {
                     if (videos.containsKey(videoKey)) {
                         group.videoKeys.put(videoKey, true);
@@ -546,7 +546,7 @@ public class GCMNotificationService extends Service {
                 Iterator<Integer> it = GCMNotificationService.this.mPendingNotificationGroups.iterator();
                 while (it.hasNext()) {
                     int groupId = it.next().intValue();
-                    NotificationGroup group = (NotificationGroup) GCMNotificationService.this.mPendingNotificationGroups.get(groupId);
+                    NotificationGroup group = GCMNotificationService.this.mPendingNotificationGroups.get(groupId);
                     if (group.avatarImageKey != null && images.containsKey(group.avatarImageKey) && (image = images.get(group.avatarImageKey)) != null && image.isValid()) {
                         group.icon = image.bitmap;
                     }

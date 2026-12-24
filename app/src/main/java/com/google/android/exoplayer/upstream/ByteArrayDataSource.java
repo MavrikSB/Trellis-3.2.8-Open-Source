@@ -8,7 +8,7 @@ public class ByteArrayDataSource implements DataSource {
     private int readPosition;
 
     public ByteArrayDataSource(byte[] data) {
-        this.data = (byte[]) Assertions.checkNotNull(data);
+        this.data = Assertions.checkNotNull(data);
     }
 
     @Override

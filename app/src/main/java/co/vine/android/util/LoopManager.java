@@ -57,7 +57,7 @@ public class LoopManager {
         public void increment() {
             this.loopCount++;
             this.timeStamp = System.currentTimeMillis();
-            int currentCount = ((Integer) LoopManager.sCounts.get(this.postId, -1)).intValue();
+            int currentCount = (LoopManager.sCounts.get(this.postId, -1)).intValue();
             if (currentCount == -1) {
                 LoopManager.sCounts.put(this.postId, 1);
             } else {

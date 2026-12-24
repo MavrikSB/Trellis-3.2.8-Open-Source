@@ -19,6 +19,7 @@ import android.text.TextUtils;
 import co.vine.android.R;
 import co.vine.android.Settings;
 import co.vine.android.StartActivity;
+import co.vine.android.UpdateManager;
 import co.vine.android.api.VineEverydayNotification;
 import co.vine.android.api.VinePagedData;
 import co.vine.android.api.VineSingleNotification;
@@ -102,6 +103,7 @@ public class ActivityPollJobService extends JobService {
                 latch.countDown();
                 return;
             }
+            UpdateManager.notifyIfNewBuild(this);
             final AppController app = controller;
             listener = new AppSessionListener() {
                 @Override

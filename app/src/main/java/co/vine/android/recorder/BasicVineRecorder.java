@@ -694,7 +694,7 @@ public abstract class BasicVineRecorder implements VideoViewInterface.OnErrorLis
             if (BasicVineRecorder.this.mActivity != null) {
                 Toast toast = null;
                 if (BasicVineRecorder.this.mToast != null) {
-                    toast = (Toast) BasicVineRecorder.this.mToast.get();
+                    toast = BasicVineRecorder.this.mToast.get();
                 }
                 if (toast == null) {
                     toast = Toast.makeText(BasicVineRecorder.this.mActivity, BasicVineRecorder.STRING_WAITING_ON_CAMERA, 0);

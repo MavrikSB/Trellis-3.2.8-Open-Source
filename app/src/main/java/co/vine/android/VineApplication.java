@@ -71,7 +71,7 @@ public class VineApplication extends DefaultApplicationLike implements Thread.Un
             ArrayList<String> commandLine = new ArrayList<>();
             commandLine.add("logcat");
             commandLine.add("-c");
-            Runtime.getRuntime().exec((String[]) commandLine.toArray(new String[commandLine.size()]));
+            Runtime.getRuntime().exec(commandLine.toArray(new String[commandLine.size()]));
         } catch (Throwable th) {
         }
         try {

@@ -384,7 +384,7 @@ public abstract class DragSortWidget extends RelativeLayout implements View.OnTo
                 int swapViewNewLeft = switchView.getLeft();
                 int delta = this.val$swapViewStartLeft - swapViewNewLeft;
                 switchView.setTranslationX(delta);
-                ObjectAnimator animator = ObjectAnimator.ofFloat(switchView, (Property<View, Float>) View.TRANSLATION_X, 0.0f);
+                ObjectAnimator animator = ObjectAnimator.ofFloat(switchView, View.TRANSLATION_X, 0.0f);
                 animator.setDuration(100L);
                 animator.addUpdateListener(new AnonymousClass1());
                 animator.start();

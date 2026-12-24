@@ -28,6 +28,6 @@ public class UrlImage extends UrlResource<ImageUtils.BitmapInfo> {
         if (this.value == null) {
             return 0;
         }
-        return ((ImageUtils.BitmapInfo) this.value).origHeight * ((ImageUtils.BitmapInfo) this.value).origWidth;
+        return (this.value).origHeight * (this.value).origWidth;
     }
 }

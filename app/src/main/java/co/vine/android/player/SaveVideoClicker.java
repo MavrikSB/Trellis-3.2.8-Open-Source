@@ -36,7 +36,7 @@ public class SaveVideoClicker {
                     this.mToast.show();
                     MediaUtil.scanFile(view.getContext(), dest, null);
                 } catch (Throwable e) {
-                    SLog.m459e("Failed to save video", (Throwable) e);
+                    SLog.m459e("Failed to save video", e);
                 }
                 this.mCount = 0;
             }

@@ -37,7 +37,7 @@ class TwitterImpl extends TwitterBaseImpl implements Twitter {
             if (conf.isTrimUserEnabled()) {
                 params.add(new HttpParameter("trim_user", "1"));
             }
-            implicitParams = (HttpParameter[]) params.toArray(new HttpParameter[params.size()]);
+            implicitParams = params.toArray(new HttpParameter[params.size()]);
             implicitParamsMap.put(conf, implicitParams);
         }
         this.IMPLICIT_PARAMS = implicitParams;

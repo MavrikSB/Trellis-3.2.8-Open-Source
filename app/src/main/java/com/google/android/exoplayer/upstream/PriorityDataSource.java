@@ -9,7 +9,7 @@ public class PriorityDataSource implements DataSource {
 
     public PriorityDataSource(int priority, DataSource upstream) {
         this.priority = priority;
-        this.upstream = (DataSource) Assertions.checkNotNull(upstream);
+        this.upstream = Assertions.checkNotNull(upstream);
     }
 
     @Override

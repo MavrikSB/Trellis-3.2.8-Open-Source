@@ -1465,7 +1465,7 @@ public abstract class AbstractRecordingActivity extends BaseActionBarActivity im
         public void run() {
             DraftFragment fragment;
             if (AbstractRecordingActivity.this.mAdapter.getCount() != 1 && AbstractRecordingActivity.this.mCurrentPage != AbstractRecordingActivity.this.mAdapter.getCount() - 1) {
-                AbstractRecordingActivity.this.mCurrentSession = (RecordSessionManager.RecordSessionInfo) AbstractRecordingActivity.this.mSessions.get(AbstractRecordingActivity.this.mCurrentPage);
+                AbstractRecordingActivity.this.mCurrentSession = AbstractRecordingActivity.this.mSessions.get(AbstractRecordingActivity.this.mCurrentPage);
                 WeakReference<DraftFragment> f = (WeakReference) AbstractRecordingActivity.this.mDraftFragments.get(AbstractRecordingActivity.this.mCurrentPage);
                 if (f != null && (fragment = f.get()) != null) {
                     fragment.setSelected(true);
@@ -1492,7 +1492,7 @@ public abstract class AbstractRecordingActivity extends BaseActionBarActivity im
                 AbstractRecordingActivity.this.mCameraFragment = new WeakReference(fragment);
                 return fragment;
             }
-            RecordSessionManager.RecordSessionInfo session = (RecordSessionManager.RecordSessionInfo) AbstractRecordingActivity.this.mSessions.get(i);
+            RecordSessionManager.RecordSessionInfo session = AbstractRecordingActivity.this.mSessions.get(i);
             DraftFragment fragment2 = new DraftFragment(i == 0 && !AbstractRecordingActivity.this.mFirstPageSet, i, session.video.getPath(), session.thumb.getPath(), session.folder, session.meta.getProgress(), AbstractRecordingActivity.this.mPreviewDimen);
             fragment2.setListener(new ViewOnClickListenerC01451(fragment2));
             AbstractRecordingActivity.this.mDraftFragments.put(i, new WeakReference(fragment2));

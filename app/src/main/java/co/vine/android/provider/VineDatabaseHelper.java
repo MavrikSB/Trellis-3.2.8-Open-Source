@@ -1151,7 +1151,7 @@ public class VineDatabaseHelper extends SQLiteOpenHelper {
             String[] idArray = new String[postIdsToRemove.size()];
             postIdsToRemove.add(String.valueOf(type));
             String whereString = " IN (" + placeHolderString.toString() + ") AND " + Vine.PostGroupColumns.TYPE + "=?";
-            numGroups = db.delete(Vine.PostGroups.TABLE_NAME, "post_id" + whereString, (String[]) postIdsToRemove.toArray(idArray));
+            numGroups = db.delete(Vine.PostGroups.TABLE_NAME, "post_id" + whereString, postIdsToRemove.toArray(idArray));
             db.setTransactionSuccessful();
             if (LOGGABLE) {
                 Log.d(TAG, "Due to unfollowing " + userId + " deleting " + numGroups + " groups  , of type " + type + " and tag " + tag);
@@ -2778,8 +2778,8 @@ public class VineDatabaseHelper extends SQLiteOpenHelper {
             try {
                 ContentValues values = new ContentValues();
                 for (Pair<String, String> edition : items) {
-                    values.put(Vine.Editions.EDITION_CODE, (String) edition.first);
-                    values.put(Vine.Editions.EDITION_NAME, (String) edition.second);
+                    values.put(Vine.Editions.EDITION_CODE, edition.first);
+                    values.put(Vine.Editions.EDITION_NAME, edition.second);
                     numInserted = (int) (((long) numInserted) + db.insert("editions", null, values));
                 }
                 db.setTransactionSuccessful();
@@ -3215,7 +3215,7 @@ public class VineDatabaseHelper extends SQLiteOpenHelper {
 
     public long determineBestConversationRowIdForUserRowId(long userRowId) {
         SQLiteDatabase db = getReadableDatabase();
-        Cursor c = db.query(Vine.ConversationRecipients.TABLE_NAME, new String[]{"conversation_row_id"}, "user_row_id =?", new String[]{String.valueOf(userRowId)}, null, null, null);
+        Cursor c = db.query(Vine.ConversationRecipients.TABLE_NAME, new String[]{"conversation_row_id"}, "user_row_id =?", new String[]{String.valueOf(userRowId)}, null, null, "(SELECT conversation_id FROM conversations WHERE conversations._id=conversation_row_id) DESC");
         long resultConversationObjectId = -1;
         if (c != null) {
             while (c.moveToNext()) {

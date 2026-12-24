@@ -28,7 +28,7 @@ public class Format {
     }
 
     public Format(String id, String mimeType, int width, int height, int numChannels, int audioSamplingRate, int bitrate, String language) {
-        this.f875id = (String) Assertions.checkNotNull(id);
+        this.f875id = Assertions.checkNotNull(id);
         this.mimeType = mimeType;
         this.width = width;
         this.height = height;

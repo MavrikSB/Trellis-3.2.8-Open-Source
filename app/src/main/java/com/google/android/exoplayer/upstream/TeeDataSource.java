@@ -8,8 +8,8 @@ public final class TeeDataSource implements DataSource {
     private final DataSource upstream;
 
     public TeeDataSource(DataSource upstream, DataSink dataSink) {
-        this.upstream = (DataSource) Assertions.checkNotNull(upstream);
-        this.dataSink = (DataSink) Assertions.checkNotNull(dataSink);
+        this.upstream = Assertions.checkNotNull(upstream);
+        this.dataSink = Assertions.checkNotNull(dataSink);
     }
 
     @Override

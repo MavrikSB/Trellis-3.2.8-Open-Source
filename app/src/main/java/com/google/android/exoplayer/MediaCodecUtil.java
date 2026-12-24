@@ -17,7 +17,7 @@ public class MediaCodecUtil {
         if (info == null) {
             return null;
         }
-        return new DecoderInfo(((MediaCodecInfo) info.first).getName(), isAdaptive((MediaCodecInfo.CodecCapabilities) info.second));
+        return new DecoderInfo((info.first).getName(), isAdaptive(info.second));
     }
 
     public static synchronized void warmCodecs(String[] mimeTypes) {
@@ -77,7 +77,7 @@ public class MediaCodecUtil {
         if (info == null) {
             return false;
         }
-        MediaCodecInfo.CodecCapabilities capabilities = (MediaCodecInfo.CodecCapabilities) info.second;
+        MediaCodecInfo.CodecCapabilities capabilities = info.second;
         for (int i = 0; i < capabilities.profileLevels.length; i++) {
             MediaCodecInfo.CodecProfileLevel profileLevel = capabilities.profileLevels[i];
             if (profileLevel.profile == profile && profileLevel.level >= level) {
@@ -93,7 +93,7 @@ public class MediaCodecUtil {
             return 0;
         }
         int maxH264DecodableFrameSize = 0;
-        MediaCodecInfo.CodecCapabilities capabilities = (MediaCodecInfo.CodecCapabilities) info.second;
+        MediaCodecInfo.CodecCapabilities capabilities = info.second;
         for (int i = 0; i < capabilities.profileLevels.length; i++) {
             MediaCodecInfo.CodecProfileLevel profileLevel = capabilities.profileLevels[i];
             maxH264DecodableFrameSize = Math.max(avcLevelToMaxFrameSize(profileLevel.level), maxH264DecodableFrameSize);

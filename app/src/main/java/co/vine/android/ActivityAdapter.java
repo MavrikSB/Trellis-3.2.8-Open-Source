@@ -1,7 +1,6 @@
 package co.vine.android;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -32,6 +31,7 @@ import co.vine.android.client.AppController;
 import co.vine.android.drawable.RecyclableBitmapDrawable;
 import co.vine.android.provider.VineDatabaseHelper;
 import co.vine.android.util.CrashUtil;
+import co.vine.android.util.FollowState;
 import co.vine.android.util.Util;
 import co.vine.android.widget.ActivityViewHolder;
 import co.vine.android.widget.EntityLinkClickableSpan;
@@ -64,7 +64,6 @@ public class ActivityAdapter extends BaseAdapter implements SectionIndexer, Pinn
     private View.OnClickListener mViewClickListener;
     private final int mVineGreen;
     private Friendships mFriendships = new Friendships();
-    private final SharedPreferences mFollowState;
     private ArrayList<VineEverydayNotification> mNotifications = new ArrayList<>();
     private ArrayList<VineSingleNotification> mFollowRequests = new ArrayList<>();
     private int mLastNewIndex = -1;
@@ -93,7 +92,6 @@ public class ActivityAdapter extends BaseAdapter implements SectionIndexer, Pinn
             profileImageSize = Math.max(1, Math.round(48.0f * res.getDisplayMetrics().density));
         }
         this.mProfileImageSize = profileImageSize;
-        this.mFollowState = context.getSharedPreferences("vine_notification_follow_state", Context.MODE_PRIVATE);
     }
 
     class ViewOnClickListenerC01461 implements View.OnClickListener {
@@ -344,36 +342,20 @@ public class ActivityAdapter extends BaseAdapter implements SectionIndexer, Pinn
         if (VineEverydayNotification.TYPE_FOLLOWED.equals(notif.type) || VineEverydayNotification.TYPE_TWITTER_FRIEND_JOINED.equals(notif.type) || VineEverydayNotification.TYPE_ADDRESS_BOOK_FRIEND_JOINED.equals(notif.type)) {
             h.followButton.setVisibility(0);
             h.followButton.setOnClickListener(this.mViewClickListener);
-            long followUserId = h.userId;
-            if (user != null) {
-                if (!this.mFriendships.contains(user.userId) && user.isFollowing()) {
-                    this.mFriendships.addFollowing(user.userId);
-                }
-                followUserId = user.userId;
-            }
-            if (followUserId != 0) {
-                if (this.mFollowState.getBoolean("following_" + followUserId, false)) {
+            long followUserId = (user != null && user.userId > 0) ? user.userId : h.userId;
+            if (followUserId <= 0) {
+                h.followButton.setVisibility(8);
+                h.followButton.setOnClickListener(null);
+                h.followButton.setTag(null);
+            } else {
+                boolean following = resolveFollowing(followUserId, user);
+                if (following) {
                     this.mFriendships.addFollowing(followUserId);
-                }
-                if (!isFollowing(followUserId) && (user == null || !user.isFollowing())) {
-                    try {
-                        VineDatabaseHelper db = VineDatabaseHelper.getDatabaseHelper(this.mContext);
-                        if (db != null && db.amFollowingUser(db.getUserRowIdForUserRemoteId(followUserId))) {
-                            this.mFriendships.addFollowing(followUserId);
-                        }
-                    } catch (Throwable t) {
-                        CrashUtil.logException(t);
-                    }
+                } else {
+                    this.mFriendships.removeFollowing(followUserId);
                 }
                 h.followButton.setTag(Long.valueOf(followUserId));
-                if ((user != null && user.isFollowing()) || isFollowing(followUserId)) {
-                    if (user != null && user.isFollowing()) {
-                        this.mFriendships.addFollowing(followUserId);
-                    }
-                    h.followButton.setBackgroundResource(R.drawable.btn_following_default);
-                } else {
-                    h.followButton.setBackgroundResource(R.drawable.btn_follow_default);
-                }
+                h.followButton.setBackgroundResource(following ? R.drawable.btn_following_default : R.drawable.btn_follow_default);
             }
         } else {
             h.followButton.setVisibility(8);
@@ -383,6 +365,38 @@ public class ActivityAdapter extends BaseAdapter implements SectionIndexer, Pinn
 
     public boolean isFollowing(long userId) {
         return this.mFriendships.isFollowing(userId);
+    }
+
+    private boolean resolveFollowing(long userId, VineUser user) {
+        Boolean known = FollowState.get(this.mContext, userId);
+        if (known != null) {
+            return known.booleanValue();
+        }
+        if ((user != null && user.isFollowing()) || this.mFriendships.isFollowing(userId)) {
+            return true;
+        }
+        try {
+            VineDatabaseHelper db = VineDatabaseHelper.getDatabaseHelper(this.mContext);
+            return db != null && db.amFollowingUser(db.getUserRowIdForUserRemoteId(userId));
+        } catch (Throwable t) {
+            CrashUtil.logException(t);
+            return false;
+        }
+    }
+
+    public ArrayList<Long> getFollowUsersWithUnknownState() {
+        ArrayList<Long> ids = new ArrayList<>();
+        for (VineEverydayNotification notif : this.mNotifications) {
+            if (notif == null || notif.user == null || notif.user.userId <= 0) {
+                continue;
+            }
+            if (VineEverydayNotification.TYPE_FOLLOWED.equals(notif.type) || VineEverydayNotification.TYPE_TWITTER_FRIEND_JOINED.equals(notif.type) || VineEverydayNotification.TYPE_ADDRESS_BOOK_FRIEND_JOINED.equals(notif.type)) {
+                if (FollowState.get(this.mContext, notif.user.userId) == null && !ids.contains(Long.valueOf(notif.user.userId))) {
+                    ids.add(Long.valueOf(notif.user.userId));
+                }
+            }
+        }
+        return ids;
     }
 
     private void bindBodyText(ActivityViewHolder h, VineNotification notif) {
@@ -583,13 +597,13 @@ public class ActivityAdapter extends BaseAdapter implements SectionIndexer, Pinn
 
     public void follow(long userId) {
         this.mFriendships.addFollowing(userId);
-        this.mFollowState.edit().putBoolean("following_" + userId, true).apply();
+        FollowState.set(this.mContext, userId, true);
         notifyDataSetChanged();
     }
 
     public void unfollow(long userId) {
         this.mFriendships.removeFollowing(userId);
-        this.mFollowState.edit().putBoolean("following_" + userId, false).apply();
+        FollowState.set(this.mContext, userId, false);
         notifyDataSetChanged();
     }
 

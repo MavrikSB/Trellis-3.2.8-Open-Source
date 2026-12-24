@@ -135,7 +135,7 @@ public abstract class UrlResourceCache<K extends CacheKey, V extends UrlResource
     }
 
     protected final V get(long j, K k, String str, boolean z) {
-        V v = (V) get(j, k, str, z, false);
+        V v = get(j, k, str, z, false);
         if (v != null) {
             k.setLoadedFromMemory();
         }
@@ -162,7 +162,7 @@ public abstract class UrlResourceCache<K extends CacheKey, V extends UrlResource
                 Log.d(TAG, "Have resource: " + v.url);
             }
             if (!v.url.equals(str) || (v.nextRequestTime > 0 && v.nextRequestTime < System.currentTimeMillis())) {
-                return (V) queueResourceLoad(j, k, str, z, z2);
+                return queueResourceLoad(j, k, str, z, z2);
             }
             k.wasLastLoadFromMemory();
             return v;
@@ -170,14 +170,14 @@ public abstract class UrlResourceCache<K extends CacheKey, V extends UrlResource
         if (LOGGABLE) {
             Log.d(TAG, "Looking in persistent storage: " + str);
         }
-        return (V) queueResourceLoad(j, k, str, z, z2);
+        return queueResourceLoad(j, k, str, z, z2);
     }
 
     private V queueResourceLoad(long j, K k, String str, boolean z, boolean z2) {
         if (!TextUtils.isEmpty(str)) {
             if (z2) {
                 try {
-                    return (V) loadResource(j, k, str);
+                    return loadResource(j, k, str);
                 } catch (Throwable e) {
                     Log.w(TAG, "Synchronous resource load failed", e);
                     return null;
@@ -383,10 +383,10 @@ public abstract class UrlResourceCache<K extends CacheKey, V extends UrlResource
         @Override
         public final void readInput(int i, long j, InputStream inputStream) throws IOException {
             if (this.mPersist) {
-                this.mResource = (V) UrlResourceCache.this.saveResource(this.mOwnerId, this.mKey, this.mUrl, inputStream, true);
+                this.mResource = UrlResourceCache.this.saveResource(this.mOwnerId, this.mKey, this.mUrl, inputStream, true);
             } else {
                 try {
-                    this.mResource = (V) UrlResourceCache.this.obtainResource(this.mKey, this.mUrl, inputStream);
+                    this.mResource = UrlResourceCache.this.obtainResource(this.mKey, this.mUrl, inputStream);
                 } catch (Throwable e) {
                     throw new IOException("Resource decode failed", e);
                 }

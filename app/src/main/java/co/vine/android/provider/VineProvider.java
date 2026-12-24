@@ -547,7 +547,7 @@ public class VineProvider extends ContentProvider {
         int match = sUriMatcher.match(uri);
         switch (match) {
             case UPDATE_RECENT_TAG :
-                db.update(Vine.TagsRecentlyUsed.TABLE_NAME, values, selection, selectionArgs);
+                return db.update(Vine.TagsRecentlyUsed.TABLE_NAME, values, selection, selectionArgs);
             default:
                 return 0;
         }

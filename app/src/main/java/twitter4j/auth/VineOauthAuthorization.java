@@ -86,7 +86,7 @@ public class VineOauthAuthorization implements Authorization, Serializable, OAut
         if (xAuthAccessType != null) {
             params.add(new HttpParameter("x_auth_access_type", xAuthAccessType));
         }
-        this.oauthToken = new RequestToken(http.post(this.conf.getOAuthRequestTokenURL(), (HttpParameter[]) params.toArray(new HttpParameter[params.size()]), this), this);
+        this.oauthToken = new RequestToken(http.post(this.conf.getOAuthRequestTokenURL(), params.toArray(new HttpParameter[params.size()]), this), this);
         return (RequestToken) this.oauthToken;
     }
 

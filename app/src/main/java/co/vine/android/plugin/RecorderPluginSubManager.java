@@ -27,7 +27,7 @@ public abstract class RecorderPluginSubManager<T extends View, K extends BasicVi
 
     @Override
     public K getRecorder() {
-        return (K) this.mParent.getRecorder();
+        return this.mParent.getRecorder();
     }
 
     @Override

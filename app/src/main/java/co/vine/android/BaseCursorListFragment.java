@@ -466,6 +466,7 @@ public class BaseCursorListFragment extends BaseCursorAdapterFragment implements
         if (idColumnIndex >= 0 && (cursor = this.mCursorAdapter.getCursor()) != null && cursor.moveToFirst()) {
             while (cursor.getLong(idColumnIndex) != id) {
                 if (!cursor.moveToNext()) {
+                    return 0;
                 }
             }
             int pos = cursor.getPosition() + this.mListView.getHeaderViewsCount();

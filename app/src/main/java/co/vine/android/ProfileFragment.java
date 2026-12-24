@@ -611,14 +611,12 @@ public class ProfileFragment extends BaseTimelineFragment implements View.OnClic
     protected void fetchContent(int fetchType, boolean userInitiated, UrlCachePolicy cachePolicy) {
         this.mLastFetchType = fetchType;
         if (!hasPendingRequest(fetchType)) {
-            switch (fetchType) {
-                case 2:
-                    showProgress(fetchType);
-                case 3:
-                case 4:
-                    this.mNextPage = 1;
-                    this.mAnchor = 0L;
-                    break;
+            if (fetchType == 2) {
+                showProgress(fetchType);
+            }
+            if (fetchType == 2 || fetchType == 3 || fetchType == 4) {
+                this.mNextPage = 1;
+                this.mAnchor = 0L;
             }
             int postGroup = this.mHideProfileReposts ? 10 : 2;
             if (this.mCurrentMode == 2) {
@@ -869,6 +867,7 @@ public class ProfileFragment extends BaseTimelineFragment implements View.OnClic
                     if (user != null) {
                         ProfileFragment.this.bindUserData(user);
                         ProfileFragment.this.mProfileHeaderAdapter.notifyDataSetChanged();
+                        ProfileFragment.this.hideProgress(3);
                     }
                 }
                 ProfileFragment.this.hideProgress(req.fetchType);
@@ -906,10 +905,20 @@ public class ProfileFragment extends BaseTimelineFragment implements View.OnClic
                     if (ProfileFragment.this.mProfileHeaderAdapter != null && user != null) {
                         ProfileFragment.this.bindUserData(user);
                         ProfileFragment.this.mProfileHeaderAdapter.notifyDataSetChanged();
+                        ProfileFragment.this.hideProgress(3);
                     }
                     if (user != null && user.isFollowing() && !user.notifyPosts) {
                         ProfileFragment.this.mHandler.postDelayed(ProfileFragment.this.mFavoriteUserHintRunnable, 750L);
                     }
+                }
+                if (statusCode == 404 && !ProfileFragment.this.mIsMe && ProfileFragment.this.mUser == null) {
+                    ProfileFragment.this.hideProgress(3);
+                    Activity activity = ProfileFragment.this.getActivity();
+                    if (activity instanceof ProfileActivity && !activity.isFinishing()) {
+                        Util.showDefaultToast(activity, ProfileFragment.this.getString(R.string.user_not_found));
+                        activity.finish();
+                    }
+                    return;
                 }
                 if (!policy.mNetworkDataAllowed) {
                     ProfileFragment.this.initProfile(UrlCachePolicy.NETWORK_THEN_CACHE);
@@ -1197,6 +1206,9 @@ public class ProfileFragment extends BaseTimelineFragment implements View.OnClic
         public void run() {
             View anchor;
             Activity context = ProfileFragment.this.getActivity();
+            if (context == null || !ProfileFragment.this.isAdded()) {
+                return;
+            }
             if (!OnboardHelper.getFavoriteUserTooltipShown(context) && (anchor = context.findViewById(R.id.favorite_user)) != null && ProfileFragment.this.mUser != null) {
                 String user = TextUtils.isEmpty(ProfileFragment.this.mUser.username) ? "" : ProfileFragment.this.mUser.username;
                 TooltipOverlayView overlay = new TooltipOverlayView(context, ProfileFragment.this.getString(R.string.favorite_user_tooltip, user));

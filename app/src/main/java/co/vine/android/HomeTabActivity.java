@@ -911,7 +911,7 @@ public class HomeTabActivity extends BaseTimelineActivity implements TabHost.OnT
                 for (VineRTCParticipant participant : conversation.participants) {
                     long lastMessageId = participant.lastMessageId;
                     if (lastMessageId > 0) {
-                        Long participantLast = (Long) HomeTabActivity.this.mLastMessageMap.get(participant.userId);
+                        Long participantLast = HomeTabActivity.this.mLastMessageMap.get(participant.userId);
                         if (participantLast != null && lastMessageId > participantLast.longValue()) {
                             HomeTabActivity.this.mAppController.fetchConversation(1, false, conversation.conversationId, 0L, true);
                             if (!HomeTabActivity.this.getSlidingMenu().isMenuShowing()) {

@@ -536,8 +536,8 @@ public class ImportTrimCropActivity extends BaseActionBarActivity implements Vie
             data.putExtra(EXTRA_TRIM_END_TIME_USEC, this.mThumbnailRangeFinder.trimEndTimeUsec);
             Point point = new Point();
             if (this.mVideoViewPanner != null) {
-                point.x = (int) ((this.mVideoViewPanner.getScrollX() / this.mPlayerWidth) * this.mVideoWidth);
-                point.y = (int) ((this.mVideoViewPanner.getScrollY() / this.mPlayerHeight) * this.mVideoHeight);
+                point.x = ((this.mVideoViewPanner.getScrollX() / this.mPlayerWidth) * this.mVideoWidth);
+                point.y = ((this.mVideoViewPanner.getScrollY() / this.mPlayerHeight) * this.mVideoHeight);
             }
             SLog.m448d("mjama  origin.x={}, origin.y={}", Integer.valueOf(point.x), Integer.valueOf(point.y));
             data.putExtra(EXTRA_TRIM_CROP_ORIGIN, point);

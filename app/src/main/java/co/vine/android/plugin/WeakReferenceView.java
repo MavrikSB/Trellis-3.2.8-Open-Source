@@ -11,21 +11,21 @@ public class WeakReferenceView extends WeakReference<View> {
     }
 
     public void setVisibility(int visibility) {
-        View grid = (View) get();
+        View grid = get();
         if (grid != null) {
             grid.setVisibility(visibility);
         }
     }
 
     public void startAnimation(Animation animation) {
-        View grid = (View) get();
+        View grid = get();
         if (grid != null) {
             grid.startAnimation(animation);
         }
     }
 
     public int getVisibility() {
-        View grid = (View) get();
+        View grid = get();
         if (grid != null) {
             return grid.getVisibility();
         }
@@ -33,7 +33,7 @@ public class WeakReferenceView extends WeakReference<View> {
     }
 
     public ViewGroup.LayoutParams getLayoutParams() {
-        View grid = (View) get();
+        View grid = get();
         if (grid != null) {
             return grid.getLayoutParams();
         }

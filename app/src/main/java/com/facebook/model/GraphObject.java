@@ -46,7 +46,7 @@ public interface GraphObject {
         }
 
         public static <T extends GraphObject> T create(JSONObject jSONObject, Class<T> cls) {
-            return (T) createGraphObjectProxy(cls, jSONObject);
+            return createGraphObjectProxy(cls, jSONObject);
         }
 
         public static GraphObject create() {
@@ -54,7 +54,7 @@ public interface GraphObject {
         }
 
         public static <T extends GraphObject> T create(Class<T> cls) {
-            return (T) createGraphObjectProxy(cls, new JSONObject());
+            return createGraphObjectProxy(cls, new JSONObject());
         }
 
         public static boolean hasSameId(GraphObject a, GraphObject b) {
@@ -113,7 +113,7 @@ public interface GraphObject {
                     if (!method.getDeclaringClass().isAssignableFrom(GraphObject.class)) {
                         if (parameterCount == 1 && returnType == Void.TYPE) {
                             if (hasPropertyNameOverride) {
-                                if (Utility.isNullOrEmpty(((PropertyName) method.getAnnotation(PropertyName.class)).value())) {
+                                if (Utility.isNullOrEmpty((method.getAnnotation(PropertyName.class)).value())) {
                                     throw new FacebookGraphObjectException("Factory can't proxy method: " + method.toString());
                                 }
                             } else if (!methodName.startsWith("set") || methodName.length() <= 3) {
@@ -122,7 +122,7 @@ public interface GraphObject {
                         } else {
                             if (parameterCount == 0 && returnType != Void.TYPE) {
                                 if (hasPropertyNameOverride) {
-                                    if (!Utility.isNullOrEmpty(((PropertyName) method.getAnnotation(PropertyName.class)).value())) {
+                                    if (!Utility.isNullOrEmpty((method.getAnnotation(PropertyName.class)).value())) {
                                     }
                                 } else if (!methodName.startsWith("get") || methodName.length() <= 3) {
                                 }
@@ -292,26 +292,26 @@ public interface GraphObject {
             private final Object proxyMapMethods(Method method, Object[] args) {
                 String methodName = method.getName();
                 if (methodName.equals("clear")) {
-                    JsonUtil.jsonObjectClear((JSONObject) this.state);
+                    JsonUtil.jsonObjectClear(this.state);
                     return null;
                 }
                 if (methodName.equals(CONTAINSKEY_METHOD)) {
-                    return Boolean.valueOf(((JSONObject) this.state).has((String) args[0]));
+                    return Boolean.valueOf((this.state).has((String) args[0]));
                 }
                 if (methodName.equals(CONTAINSVALUE_METHOD)) {
-                    return Boolean.valueOf(JsonUtil.jsonObjectContainsValue((JSONObject) this.state, args[0]));
+                    return Boolean.valueOf(JsonUtil.jsonObjectContainsValue(this.state, args[0]));
                 }
                 if (methodName.equals(ENTRYSET_METHOD)) {
-                    return JsonUtil.jsonObjectEntrySet((JSONObject) this.state);
+                    return JsonUtil.jsonObjectEntrySet(this.state);
                 }
                 if (methodName.equals(GET_METHOD)) {
-                    return ((JSONObject) this.state).opt((String) args[0]);
+                    return (this.state).opt((String) args[0]);
                 }
                 if (methodName.equals(ISEMPTY_METHOD)) {
-                    return Boolean.valueOf(((JSONObject) this.state).length() == 0);
+                    return Boolean.valueOf((this.state).length() == 0);
                 }
                 if (methodName.equals(KEYSET_METHOD)) {
-                    return JsonUtil.jsonObjectKeySet((JSONObject) this.state);
+                    return JsonUtil.jsonObjectKeySet(this.state);
                 }
                 if (methodName.equals(PUT_METHOD)) {
                     return setJSONProperty(args);
@@ -324,18 +324,18 @@ public interface GraphObject {
                     } else if (args[0] instanceof GraphObject) {
                         map = ((GraphObject) args[0]).asMap();
                     }
-                    JsonUtil.jsonObjectPutAll((JSONObject) this.state, map);
+                    JsonUtil.jsonObjectPutAll(this.state, map);
                     return null;
                 }
                 if (methodName.equals(REMOVE_METHOD)) {
-                    ((JSONObject) this.state).remove((String) args[0]);
+                    (this.state).remove((String) args[0]);
                     return null;
                 }
                 if (methodName.equals("size")) {
-                    return Integer.valueOf(((JSONObject) this.state).length());
+                    return Integer.valueOf((this.state).length());
                 }
                 if (methodName.equals(VALUES_METHOD)) {
-                    return JsonUtil.jsonObjectValues((JSONObject) this.state);
+                    return JsonUtil.jsonObjectValues(this.state);
                 }
                 return throwUnexpectedMethodSignature(method);
             }
@@ -345,7 +345,7 @@ public interface GraphObject {
                 if (methodName.equals(CAST_METHOD)) {
                     Class<? extends GraphObject> graphObjectClass = (Class) args[0];
                     if (graphObjectClass == null || !graphObjectClass.isAssignableFrom(this.graphObjectClass)) {
-                        return Factory.createGraphObjectProxy(graphObjectClass, ((JSONObject) this.state));
+                        return Factory.createGraphObjectProxy(graphObjectClass, (this.state));
                     }
                     return proxy;
                 }
@@ -355,16 +355,16 @@ public interface GraphObject {
                     return otherProxy.state;
                 }
                 if (methodName.equals(CASTTOMAP_METHOD)) {
-                    return Factory.createGraphObjectProxyForMap(((JSONObject) this.state));
+                    return Factory.createGraphObjectProxyForMap((this.state));
                 }
                 if (methodName.equals(GETPROPERTY_METHOD)) {
-                    return ((JSONObject) this.state).opt((String) args[0]);
+                    return (this.state).opt((String) args[0]);
                 }
                 if (methodName.equals(SETPROPERTY_METHOD)) {
                     return setJSONProperty(args);
                 }
                 if (methodName.equals(REMOVEPROPERTY_METHOD)) {
-                    ((JSONObject) this.state).remove((String) args[0]);
+                    (this.state).remove((String) args[0]);
                     return null;
                 }
                 return throwUnexpectedMethodSignature(method);
@@ -373,10 +373,10 @@ public interface GraphObject {
             private final Object proxyGraphObjectGettersAndSetters(Method method, Object[] args) throws JSONException {
                 String methodName = method.getName();
                 int parameterCount = method.getParameterTypes().length;
-                PropertyName propertyNameOverride = (PropertyName) method.getAnnotation(PropertyName.class);
+                PropertyName propertyNameOverride = method.getAnnotation(PropertyName.class);
                 String key = propertyNameOverride != null ? propertyNameOverride.value() : Factory.convertCamelCaseToLowercaseWithUnderscores(methodName.substring(3));
                 if (parameterCount == 0) {
-                    Object value = ((JSONObject) this.state).opt(key);
+                    Object value = (this.state).opt(key);
                     Class<?> expectedType = method.getReturnType();
                     Type genericReturnType = method.getGenericReturnType();
                     ParameterizedType parameterizedReturnType = null;
@@ -403,7 +403,7 @@ public interface GraphObject {
                         }
                         value2 = jsonArray;
                     }
-                    ((JSONObject) this.state).putOpt(key, value2);
+                    (this.state).putOpt(key, value2);
                     return null;
                 }
                 return throwUnexpectedMethodSignature(method);
@@ -414,7 +414,7 @@ public interface GraphObject {
                 Object property = args[1];
                 Object value = Factory.getUnderlyingJSONObject(property);
                 try {
-                    ((JSONObject) this.state).putOpt(name, value);
+                    (this.state).putOpt(name, value);
                     return null;
                 } catch (JSONException e) {
                     throw new IllegalArgumentException(e);

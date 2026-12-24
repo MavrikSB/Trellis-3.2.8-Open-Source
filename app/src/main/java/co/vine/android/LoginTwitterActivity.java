@@ -64,7 +64,7 @@ public class LoginTwitterActivity extends BaseControllerActionBarActivity implem
         mTos.setText(spanned);
         mTos.setMovementMethod(LinkMovementMethod.getInstance());
         Spannable clickSpannable = (Spannable) mTos.getText();
-        StyleSpan[] spans = (StyleSpan[]) spanned.getSpans(0, spanned.length(), StyleSpan.class);
+        StyleSpan[] spans = spanned.getSpans(0, spanned.length(), StyleSpan.class);
         Resources res = getResources();
         int start = spanned.getSpanStart(spans[0]);
         int end = spanned.getSpanEnd(spans[0]);

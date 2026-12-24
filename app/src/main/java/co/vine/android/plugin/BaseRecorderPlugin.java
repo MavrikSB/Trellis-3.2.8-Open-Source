@@ -74,7 +74,7 @@ public abstract class BaseRecorderPlugin<T extends View, K extends BasicVineReco
         if (manager == null) {
             return null;
         }
-        return (K) manager.getRecorder();
+        return manager.getRecorder();
     }
 
     public RecorderPluginManager<K> getManager() {

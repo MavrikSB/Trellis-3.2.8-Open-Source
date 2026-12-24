@@ -5,7 +5,7 @@ import java.util.Map;
 
 public class VinePins {
     public static final Map<String, String> PIN_MAP = new C03891();
-    public static final String[] PINS = (String[]) PIN_MAP.values().toArray(new String[PIN_MAP.size()]);
+    public static final String[] PINS = PIN_MAP.values().toArray(new String[PIN_MAP.size()]);
 
     private VinePins() {
     }

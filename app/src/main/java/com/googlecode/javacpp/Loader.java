@@ -202,9 +202,9 @@ public class Loader {
             while (!c.isAnnotationPresent(com.googlecode.javacpp.annotation.Properties.class) && !c.isAnnotationPresent(Platform.class) && c.getSuperclass() != null) {
                 c = c.getSuperclass();
             }
-            com.googlecode.javacpp.annotation.Properties classProperties = (com.googlecode.javacpp.annotation.Properties) c.getAnnotation(com.googlecode.javacpp.annotation.Properties.class);
+            com.googlecode.javacpp.annotation.Properties classProperties = c.getAnnotation(com.googlecode.javacpp.annotation.Properties.class);
             if (classProperties == null) {
-                Platform platform = (Platform) c.getAnnotation(Platform.class);
+                Platform platform = c.getAnnotation(Platform.class);
                 if (platform != null) {
                     platforms = new Platform[]{platform};
                 } else {
@@ -537,7 +537,7 @@ public class Loader {
                 }
             }
         }
-        return (URL[]) Arrays.copyOf(urls, k3);
+        return Arrays.copyOf(urls, k3);
     }
 
     public static String loadLibrary(URL[] urls, String libnameversion) {

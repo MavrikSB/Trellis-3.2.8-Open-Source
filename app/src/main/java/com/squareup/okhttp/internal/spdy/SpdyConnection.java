@@ -365,12 +365,12 @@ public final class SpdyConnection implements Closeable {
         Ping[] pingsToCancel = null;
         synchronized (this) {
             if (!this.streams.isEmpty()) {
-                streamsToClose = (SpdyStream[]) this.streams.values().toArray(new SpdyStream[this.streams.size()]);
+                streamsToClose = this.streams.values().toArray(new SpdyStream[this.streams.size()]);
                 this.streams.clear();
                 setIdle(false);
             }
             if (this.pings != null) {
-                pingsToCancel = (Ping[]) this.pings.values().toArray(new Ping[this.pings.size()]);
+                pingsToCancel = this.pings.values().toArray(new Ping[this.pings.size()]);
                 this.pings = null;
             }
         }
@@ -634,7 +634,7 @@ public final class SpdyConnection implements Closeable {
                         SpdyConnection.this.receivedInitialPeerSettings = true;
                     }
                     if (!SpdyConnection.this.streams.isEmpty()) {
-                        streamsToNotify = (SpdyStream[]) SpdyConnection.this.streams.values().toArray(new SpdyStream[SpdyConnection.this.streams.size()]);
+                        streamsToNotify = SpdyConnection.this.streams.values().toArray(new SpdyStream[SpdyConnection.this.streams.size()]);
                     }
                 }
             }
@@ -692,7 +692,7 @@ public final class SpdyConnection implements Closeable {
             if (debugData.size() > 0) {
             }
             synchronized (SpdyConnection.this) {
-                streamsCopy = (SpdyStream[]) SpdyConnection.this.streams.values().toArray(new SpdyStream[SpdyConnection.this.streams.size()]);
+                streamsCopy = SpdyConnection.this.streams.values().toArray(new SpdyStream[SpdyConnection.this.streams.size()]);
                 SpdyConnection.this.shutdown = true;
             }
             for (SpdyStream spdyStream : streamsCopy) {
